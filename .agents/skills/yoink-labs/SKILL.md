@@ -137,7 +137,7 @@ rather than editing another app's repo.
 | `yoink-labs/yoink-lab-web` (yoinklabs.dev) | Michael Scott |
 | `yoink-labs/Wanderer` (trip planner, `api.yoinklabs.dev`) | Wanderer Worker |
 | `yoink-labs/receipts` (group-chat party game) | Receipts |
-| `yoink-labs/remote` (TV remote iOS app, working name) | Remote Worker |
-| `yoink-labs/cleanup` (phone storage cleaner iOS app, working name) | Cleanup Worker |
+| `yoink-labs/clicker` (Clicker, universal TV remote iOS app) | Remote Worker |
+| `yoink-labs/sweep` (Sweep, phone storage cleaner iOS app) | Cleanup Worker |
 
 Humans: arul (owner, all accounts) and Harris (partner).
