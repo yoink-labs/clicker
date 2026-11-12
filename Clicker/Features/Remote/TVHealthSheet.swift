@@ -101,6 +101,8 @@ struct TVHealthSheet: View {
             "Connected for \(Formatters.duration(model.health.sessionDuration)) · \(model.device.brand.displayName)"
         case .connecting:
             "Connecting to \(model.device.address)"
+        case .pairing:
+            "Waiting for you to allow the connection on the TV"
         case .failed:
             "Not connected"
         case .disconnected:

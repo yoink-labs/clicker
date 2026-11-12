@@ -113,7 +113,7 @@ final class RemoteViewModel {
             health.disconnected()
         case .failed:
             health.disconnected()
-        case .connecting:
+        case .connecting, .pairing:
             break
         }
     }

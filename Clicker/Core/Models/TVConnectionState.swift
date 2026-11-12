@@ -3,6 +3,7 @@ import Foundation
 enum TVConnectionState: Equatable, Sendable {
     case disconnected
     case connecting
+    case pairing
     case connected
     case failed(String)
 
@@ -12,14 +13,17 @@ enum TVConnectionState: Equatable, Sendable {
     }
 
     var isBusy: Bool {
-        if case .connecting = self { return true }
-        return false
+        switch self {
+        case .connecting, .pairing: true
+        default: false
+        }
     }
 
     var label: String {
         switch self {
         case .disconnected: "Not connected"
         case .connecting: "Connecting…"
+        case .pairing: "Waiting for your TV"
         case .connected: "Connected"
         case .failed: "Couldn't connect"
         }

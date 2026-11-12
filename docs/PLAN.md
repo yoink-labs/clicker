@@ -37,18 +37,20 @@ PRs, never on `main`.
 
 Fire TV first: arul's TV is an Insignia Fire TV.
 
-- [ ] Native ADB over TCP 5555: CNXN, AUTH with an RSA key generated and stored
+- [x] Native ADB over TCP 5555: CNXN, AUTH with an RSA key generated and stored
       in the Keychain, OPEN `shell:input keyevent …`
-- [ ] On-TV "Allow USB debugging" flow explained in-app with a clear retry
-- [ ] Discovery: `_amzn-wplay._tcp` + manual IP; resolve Bonjour names to hosts
-- [ ] Keys: D-pad, OK, back, home, menu, volume, mute, power
-- [ ] Keyboard: `input text` with escaping
-- [ ] App launch: `monkey -p <pkg>` / `am start`, app list from `pm list packages`
-- [ ] Unit tests against a fake ADB transport (no sockets)
+- [x] On-TV "Allow USB debugging" flow: pairing card with the prompt
+      explanation, retry, and a 60 s wait for the TV to allow
+- [x] Discovery: `_amzn-wplay._tcp` + manual IP; resolve Bonjour names to hosts
+- [x] Keys: D-pad, OK, back, home, menu, volume, mute, power
+- [x] Keyboard: `input text` with escaping
+- [x] App launch: `monkey -p <pkg>`, app list from `pm list packages -3`
+- [x] Unit tests against a fake ADB transport (no sockets)
+- [x] `Tools/MockADB` local server: real CNXN/AUTH, public key, keyevents
+- [ ] Real-device check on arul's Insignia Fire TV (needs arul)
 - [ ] Roku ECP: `/keypress`, `/launch`, `/query/apps`, `/query/device-info`,
       `Lit_` text keys, SSDP discovery
 - [ ] `Tools/MockECP` local mock server used by Roku tests and a manual demo
-- [ ] Real-device check on arul's Insignia Fire TV (needs arul)
 
 ### 2. Samsung Tizen, LG webOS, Google TV
 
@@ -89,9 +91,10 @@ Fire TV first: arul's TV is an Insignia Fire TV.
       `com.apple.developer.networking.multicast`, which Apple grants on request.
       Until it is approved, discovery is mDNS + manual IP. Roku can still be
       found by mDNS on some networks, but SSDP is the reliable path.
-- [ ] **A physical Fire TV to test ADB.** arul's Insignia Fire TV has ADB
-      debugging on, so the hardware is ready. We still need the TV and a test
-      iPhone on the same Wi-Fi, plus the one-time "Allow USB debugging" prompt.
+- [ ] **A physical Fire TV check.** arul's Insignia Fire TV has ADB debugging
+      on, so the hardware is ready. The protocol is verified against
+      `Tools/MockADB`; the remaining check is a real TV on the same Wi-Fi and
+      the one-time "Allow USB debugging" prompt.
 - [ ] **App Store Connect app record** for `dev.yoinklabs.clicker`, and the
       bundle id registered to team `64PUT29XZ8`.
 - [ ] **Privacy policy / support URL** approved for submission. The app collects

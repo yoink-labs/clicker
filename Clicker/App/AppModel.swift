@@ -177,6 +177,15 @@ final class AppModel {
         )
         let haptics: any HapticsService = isUITesting ? NoHaptics() : SystemHaptics()
 
-        return AppModel(settings: settings, haptics: haptics, isUITesting: isUITesting)
+        let model = AppModel(settings: settings, haptics: haptics, isUITesting: isUITesting)
+
+        // A local mock ADB server on the Mac, for end-to-end protocol proof.
+        if arguments.contains("--mock-adb") {
+            if let device = model.addManualDevice(host: "127.0.0.1", port: 5555, brand: .fireTV) {
+                model.navigationPath = [device]
+            }
+        }
+
+        return model
     }
 }

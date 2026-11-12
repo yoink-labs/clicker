@@ -34,6 +34,9 @@ struct DefaultTVControllerFactory: TVControllerFactory {
         if device.isDemo {
             return DemoTVController(device: device)
         }
+        if device.brand == .fireTV {
+            return FireTVController(device: device)
+        }
         return UnsupportedTVController(device: device)
     }
 }

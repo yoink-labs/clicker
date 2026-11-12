@@ -19,8 +19,11 @@ Owner agent: Clicker. Read [`AGENTS.md`](AGENTS.md) and the Yoink Labs guide in
 
 The app shell is in place and runs in the simulator: onboarding, device
 discovery (Bonjour), manual IP entry, the full remote, the TV health dashboard,
-settings, and a working demo TV. The first real driver (Fire TV over ADB) is
-next; see [`docs/PLAN.md`](docs/PLAN.md).
+settings, and a working demo TV. The Fire TV driver is in: native ADB over
+TCP 5555, a Keychain RSA key, the on-TV allow-prompt pairing card, keyevents,
+text and app launch. It is verified end to end against
+[`Tools/MockADB`](Tools/MockADB/README.md); the real Insignia TV check is next,
+then Roku. See [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Build
 
@@ -48,7 +51,7 @@ Clicker/
   DesignSystem/   tokens and reusable components
   Features/       Onboarding, Devices, Remote, Stage (3D), Settings
 Tests/            ClickerTests (Swift Testing), ClickerUITests (XCTest)
-Tools/            IconGenerator, and later MockECP
+Tools/            IconGenerator, MockADB; MockECP later
 docs/             PLAN.md, DESIGN.md
 ```
 

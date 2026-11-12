@@ -9,6 +9,16 @@ that ends up in this repository needs attribution here.
 
 Nothing yet.
 
+## ADB protocol
+
+The ADB framing and the Android `RSAPublicKey` blob format are implemented
+from the public Android protocol; no code was copied. The format and the
+Montgomery `n0inv` lifting are documented in:
+
+- AOSP `system/core/libcrypto_utils/android_pubkey.cpp` (Apache-2.0)
+- AOSP `system/adb` protocol documentation (Apache-2.0)
+- `libadb` key-format notes (MIT)
+
 ## Protocol references
 
 These projects are being read for protocol details and design ideas. Before any

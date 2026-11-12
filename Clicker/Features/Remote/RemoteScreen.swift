@@ -37,6 +37,8 @@ struct RemoteScreen: View {
                 } else {
                     ScrollView {
                         VStack(spacing: Spacing.l) {
+                            connectionNotice
+
                             RemoteBody(
                                 model: model,
                                 layout: layout,
@@ -92,6 +94,8 @@ struct RemoteScreen: View {
         return VStack(spacing: Spacing.m) {
             ScrollView {
                 VStack(spacing: Spacing.m) {
+                    connectionNotice
+
                     RemoteBody(
                         model: model,
                         layout: RemoteLayout(size: CGSize(width: viewport.width, height: 500)),
@@ -124,6 +128,22 @@ struct RemoteScreen: View {
             .padding(.horizontal, Spacing.l)
             .padding(.bottom, Spacing.m)
             .frame(maxHeight: .infinity, alignment: .bottom)
+        }
+    }
+
+    @ViewBuilder
+    private var connectionNotice: some View {
+        switch model.state {
+        case .pairing:
+            PairingCard(deviceName: model.device.name) {
+                Task { await model.retry() }
+            }
+        case .failed(let message):
+            ConnectionFailureCard(message: message) {
+                Task { await model.retry() }
+            }
+        default:
+            EmptyView()
         }
     }
 
@@ -420,6 +440,7 @@ struct RemoteBody: View {
             switch model.state {
             case .connected: return "Simulated connection"
             case .connecting: return "Starting the demo…"
+            case .pairing: return "Simulated connection"
             case .failed: return "Demo unavailable"
             case .disconnected: return "Simulated connection"
             }
@@ -429,6 +450,8 @@ struct RemoteBody: View {
             return "Connected"
         case .connecting:
             return "Reaching the TV…"
+        case .pairing:
+            return "Check your TV to allow"
         case .failed:
             return "Not connected · tap for details"
         case .disconnected:
@@ -448,6 +471,7 @@ struct RemoteBody: View {
         switch model.state {
         case .connected: return Palette.signal
         case .connecting: return Palette.gold
+        case .pairing: return Palette.gold
         case .failed: return Palette.alert
         case .disconnected: return Palette.dim
         }
@@ -478,5 +502,77 @@ struct RemoteBody: View {
             .accessibilityIdentifier("send-text-button")
         }
         .padding(.top, 2)
+    }
+}
+
+
+struct PairingCard: View {
+    let deviceName: String
+    let retry: () -> Void
+
+    var body: some View {
+        Panel(padding: Spacing.l, cornerRadius: Radius.l, isHighlighted: true) {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                HStack(spacing: Spacing.m) {
+                    ZStack {
+                        Circle()
+                            .fill(Palette.gold.opacity(0.14))
+                            .frame(width: 46, height: 46)
+                        Image(systemName: "tv")
+                            .font(.system(size: 19, weight: .semibold))
+                            .foregroundStyle(Palette.gold)
+                    }
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Check your TV")
+                            .font(Typography.title(.title3))
+                            .foregroundStyle(Palette.cream)
+                        Text("Click Allow on \(deviceName) to let Clicker connect.")
+                            .font(Typography.caption)
+                            .foregroundStyle(Palette.mist)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
+                Text("The prompt stays on screen until you choose. If you don't see it, open Settings › My Fire TV › Developer options and turn on ADB debugging.")
+                    .font(Typography.caption2)
+                    .foregroundStyle(Palette.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                SecondaryActionButton(title: "Try again", systemImage: "arrow.clockwise", action: retry)
+            }
+        }
+    }
+}
+
+struct ConnectionFailureCard: View {
+    let message: String
+    let retry: () -> Void
+
+    var body: some View {
+        Panel(padding: Spacing.l, cornerRadius: Radius.l) {
+            HStack(alignment: .top, spacing: Spacing.m) {
+                Image(systemName: "exclamationmark.triangle")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Palette.alert)
+                    .padding(.top, 2)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Couldn't connect")
+                        .font(Typography.label)
+                        .foregroundStyle(Palette.cream)
+                    Text(message)
+                        .font(Typography.caption2)
+                        .foregroundStyle(Palette.mist)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: Spacing.s)
+
+                Button("Retry", action: retry)
+                    .font(Typography.label)
+                    .foregroundStyle(Palette.gold)
+            }
+        }
     }
 }
