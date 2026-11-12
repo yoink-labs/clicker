@@ -1,0 +1,22 @@
+import Testing
+@testable import Clicker
+
+struct BrandTests {
+    @Test func theDemoHasItsOwnIdentity() {
+        #expect(TVDevice.demo.brand == .demo)
+        #expect(TVDevice.demo.brand.displayName == "Demo")
+        #expect(TVDevice.demo.brand.monogram == "D")
+        #expect(TVDevice.demo.isDemo)
+        #expect(TVDevice.demo.connectionSummary == "Demo")
+    }
+
+    @Test func theDemoIsNotInTheBrandPicker() {
+        #expect(!TVBrand.selectable.contains(.demo))
+    }
+
+    @Test func noBrandClaimsADriverYet() {
+        for brand in TVBrand.allCases {
+            #expect(brand.hasDriver == false)
+        }
+    }
+}

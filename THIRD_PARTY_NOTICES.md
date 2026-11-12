@@ -1,9 +1,9 @@
 # Third-party notices
 
-Clicker is open source, and it borrows ideas from other open-source projects in
-this space. This file records anything copied or ported into the app, with the
-license text and source URL. Reading a project for protocol details is not
-copying; only code that ends up in this repository needs attribution here.
+Clicker borrows ideas from other open-source projects in this space. This file
+records anything copied or ported into the app, with the license text and
+source URL. Reading a project for protocol details is not copying; only code
+that ends up in this repository needs attribution here.
 
 ## Copied code
 

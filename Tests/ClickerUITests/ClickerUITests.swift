@@ -3,6 +3,7 @@ import XCTest
 final class ClickerUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
     }
 
     func testTheDemoRemoteSendsAKey() throws {
@@ -10,7 +11,7 @@ final class ClickerUITests: XCTestCase {
         app.launchArguments = ["--ui-testing"]
         app.launch()
 
-        let demoRow = app.buttons["Clicker Demo TV, Fire TV, demo"]
+        let demoRow = app.buttons["Clicker Demo TV, Demo, demo"]
         XCTAssertTrue(demoRow.waitForExistence(timeout: 15), "The demo TV should be on the device list")
         if !demoRow.isHittable {
             app.swipeUp()
@@ -46,7 +47,7 @@ final class ClickerUITests: XCTestCase {
         skip.tap()
 
         XCTAssertTrue(
-            app.buttons["Clicker Demo TV, Fire TV, demo"].waitForExistence(timeout: 15),
+            app.buttons["Clicker Demo TV, Demo, demo"].waitForExistence(timeout: 15),
             "Skipping the intro should land on the device list"
         )
     }

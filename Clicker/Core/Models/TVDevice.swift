@@ -44,10 +44,10 @@ struct TVDevice: Identifiable, Hashable, Codable, Sendable {
     static let demo = TVDevice(
         id: UUID(uuidString: "C11C4E00-0000-4000-8000-000000000001") ?? UUID(),
         name: "Clicker Demo TV",
-        brand: .fireTV,
+        brand: .demo,
         host: "demo.clicker.local",
-        port: 5555,
-        model: "Fire TV Stick",
+        port: nil,
+        model: nil,
         discovery: .demo,
         lastSeen: .now
     )

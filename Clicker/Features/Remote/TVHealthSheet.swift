@@ -78,9 +78,14 @@ struct TVHealthSheet: View {
             }
 
             VStack(alignment: .leading, spacing: 3) {
-                Text(model.device.name)
-                    .font(Typography.title(.title3))
-                    .foregroundStyle(Palette.cream)
+                HStack(spacing: Spacing.s) {
+                    Text(model.device.name)
+                        .font(Typography.title(.title3))
+                        .foregroundStyle(Palette.cream)
+                    if model.device.isDemo {
+                        Chip(text: "Simulated", tint: Palette.gold)
+                    }
+                }
                 Text(headerDetail)
                     .font(Typography.caption)
                     .foregroundStyle(Palette.mist)
@@ -188,11 +193,18 @@ struct TVHealthSheet: View {
     }
 
     private var footnote: some View {
-        Text("Measured on this iPhone. Latency is the round trip to \(model.device.name), and nothing is sent anywhere else.")
+        Text(footnoteText)
             .font(Typography.caption2)
             .foregroundStyle(Palette.dim)
             .multilineTextAlignment(.center)
             .padding(.horizontal, Spacing.l)
+    }
+
+    private var footnoteText: String {
+        if model.device.isDemo {
+            return "Demo data is simulated on this iPhone. Connect a real TV to measure your network."
+        }
+        return "Measured on this iPhone. Latency is the round trip to \(model.device.name), and nothing is sent anywhere else."
     }
 
     private var segments: [SegmentedBar.Segment] {

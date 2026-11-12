@@ -375,11 +375,19 @@ struct RemoteBody: View {
                 Spacer(minLength: Spacing.s)
 
                 if model.isConnected {
-                    Text(Formatters.milliseconds(model.health.averageLatency))
-                        .font(Typography.numeric(.subheadline))
-                        .foregroundStyle(Palette.cream)
-                        .contentTransition(.numericText())
-                    SignalBars(score: model.health.signalScore)
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(Formatters.milliseconds(model.health.averageLatency))
+                            .font(Typography.numeric(.subheadline))
+                            .foregroundStyle(Palette.cream)
+                            .contentTransition(.numericText())
+                        Text(model.device.isDemo ? "simulated" : "round trip")
+                            .font(Typography.caption2)
+                            .foregroundStyle(Palette.dim)
+                    }
+                    SignalBars(
+                        score: model.health.signalScore,
+                        tint: model.device.isDemo ? Palette.gold : Palette.signal
+                    )
                 } else if model.state.isBusy {
                     ProgressView()
                         .controlSize(.mini)
@@ -404,19 +412,27 @@ struct RemoteBody: View {
         .buttonStyle(PressableStyle(scale: 0.99))
         .accessibilityIdentifier("connection-status")
         .accessibilityLabel("\(model.device.name) TV health")
-        .accessibilityValue("\(model.state.label), \(keyCountText)")
+        .accessibilityValue("\(model.state.label), \(keyCountText)\(model.device.isDemo ? ", simulated" : "")")
     }
 
     private var displaySubtitle: String {
+        if model.device.isDemo {
+            switch model.state {
+            case .connected: return "Simulated connection"
+            case .connecting: return "Starting the demo…"
+            case .failed: return "Demo unavailable"
+            case .disconnected: return "Simulated connection"
+            }
+        }
         switch model.state {
         case .connected:
-            "Connected"
+            return "Connected"
         case .connecting:
-            "Reaching the TV…"
+            return "Reaching the TV…"
         case .failed:
-            "Not connected · tap for details"
+            return "Not connected · tap for details"
         case .disconnected:
-            "Not connected"
+            return "Not connected"
         }
     }
 
@@ -426,11 +442,14 @@ struct RemoteBody: View {
     }
 
     private var statusTint: Color {
+        if model.device.isDemo {
+            return model.state.isConnected ? Palette.gold : Palette.dim
+        }
         switch model.state {
-        case .connected: Palette.signal
-        case .connecting: Palette.gold
-        case .failed: Palette.alert
-        case .disconnected: Palette.dim
+        case .connected: return Palette.signal
+        case .connecting: return Palette.gold
+        case .failed: return Palette.alert
+        case .disconnected: return Palette.dim
         }
     }
 

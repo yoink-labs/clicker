@@ -32,7 +32,7 @@ struct MainShell: View {
     var body: some View {
         GeometryReader { proxy in
             Group {
-                if proxy.size.width >= 820 {
+                if proxy.size.width >= 740 {
                     wideShell
                 } else {
                     compactShell

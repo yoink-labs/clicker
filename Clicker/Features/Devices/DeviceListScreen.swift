@@ -205,12 +205,10 @@ struct DeviceRow: View {
                 Spacer(minLength: Spacing.s)
 
                 if isConnected, let signalScore {
-                    VStack(alignment: .trailing, spacing: 3) {
-                        SignalBars(score: signalScore)
-                        Text("\(signalScore)")
-                            .font(Typography.numeric(.caption2))
-                            .foregroundStyle(Palette.mist)
-                    }
+                    SignalBars(
+                        score: signalScore,
+                        tint: device.isDemo ? Palette.gold : Palette.signal
+                    )
                 } else {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 12, weight: .semibold))
@@ -235,13 +233,16 @@ struct DeviceRow: View {
         }
         .buttonStyle(PressableStyle(scale: 0.995))
         .accessibilityLabel("\(device.name), \(device.brand.displayName)\(device.isDemo ? ", demo" : "")")
-        .accessibilityValue(isConnected ? "Connected" : subtitle)
+        .accessibilityValue(isConnected ? (device.isDemo ? "Simulated connection" : "Connected") : subtitle)
         .accessibilityHint("Opens the remote")
     }
 
     private var subtitle: String {
         if isConnected {
-            return "Connected · \(Formatters.milliseconds(latency))"
+            let latencyText = Formatters.milliseconds(latency)
+            return device.isDemo
+                ? "Simulated · \(latencyText)"
+                : "Connected · \(latencyText)"
         }
         if device.isDemo {
             return "Try every key without a TV"

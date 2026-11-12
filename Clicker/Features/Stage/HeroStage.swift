@@ -76,10 +76,13 @@ struct HeroStage: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             if let device {
                 HStack(spacing: Spacing.s) {
-                    StatusDot(color: isLive ? Palette.signal : Palette.dim, isPulsing: isLive)
-                    Text(isLive ? "Connected" : "Ready when you are")
+                    StatusDot(
+                        color: device.isDemo ? Palette.gold : (isLive ? Palette.signal : Palette.dim),
+                        isPulsing: isLive
+                    )
+                    Text(statusLine)
                         .font(Typography.caption)
-                        .foregroundStyle(isLive ? Palette.signal : Palette.mist)
+                        .foregroundStyle(device.isDemo ? Palette.gold : (isLive ? Palette.signal : Palette.mist))
                 }
 
                 Text(device.name)
@@ -105,6 +108,13 @@ struct HeroStage: View {
         .padding(.horizontal, Spacing.xl)
         .padding(.bottom, Spacing.xl)
         .allowsHitTesting(false)
+    }
+
+    private var statusLine: String {
+        if let device, device.isDemo {
+            return isLive ? "Simulated connection" : "Demo"
+        }
+        return isLive ? "Connected" : "Ready when you are"
     }
 
     private var turnHint: some View {

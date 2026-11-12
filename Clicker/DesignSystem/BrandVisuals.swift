@@ -10,6 +10,7 @@ extension TVBrand {
         case .androidTV: "G"
         case .vizio: "V"
         case .sony: "S"
+        case .demo: "D"
         case .unknown: "TV"
         }
     }
@@ -18,6 +19,7 @@ extension TVBrand {
         switch self {
         case .androidTV: "sparkles.tv"
         case .fireTV: "flame"
+        case .demo: "sparkles"
         default: "tv"
         }
     }
@@ -31,14 +33,16 @@ extension TVBrand {
         case .androidTV: Color(hex: 0x8FE0A8)
         case .vizio: Color(hex: 0xFFB067)
         case .sony: Color(hex: 0xD8D8E0)
+        case .demo: Palette.gold
         case .unknown: Palette.mist
         }
     }
 
-    /// Brands with a driver in this build. Everything is free; this is a
-    /// build-status signal, not a paywall.
+    /// Brands with a driver in this build. Every brand is free; this is a
+    /// build-status signal, not a paywall. Fire TV and Roku flip to true in
+    /// their own driver PRs, not before.
     var hasDriver: Bool {
-        self == .fireTV || self == .roku
+        false
     }
 }
 

@@ -8,6 +8,7 @@ enum TVBrand: String, CaseIterable, Codable, Sendable, Identifiable {
     case androidTV
     case vizio
     case sony
+    case demo
     case unknown
 
     var id: String { rawValue }
@@ -21,6 +22,7 @@ enum TVBrand: String, CaseIterable, Codable, Sendable, Identifiable {
         case .androidTV: "Google TV"
         case .vizio: "Vizio"
         case .sony: "Sony"
+        case .demo: "Demo"
         case .unknown: "TV"
         }
     }
@@ -35,6 +37,7 @@ enum TVBrand: String, CaseIterable, Codable, Sendable, Identifiable {
         case .androidTV: 6466
         case .vizio: 7345
         case .sony: 80
+        case .demo: nil
         case .unknown: nil
         }
     }
