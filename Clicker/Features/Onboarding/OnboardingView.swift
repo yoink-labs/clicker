@@ -231,7 +231,7 @@ struct OnboardingView: View {
         case 0:
             "Fire TV, Roku, Samsung, LG and Google TV. Clicker talks to them directly, over the network you already have."
         case 1:
-            "No account, no cloud, no tracking. Your phone and your TV talk to each other, and nothing is uploaded anywhere."
+            "No account, no cloud, no tracking. Your phone and your TV talk to each other directly, and Clicker keeps nothing about you."
         default:
             "iOS will ask for Local Network access. That is how Clicker sees the TVs on your Wi-Fi. You can say not now and add a TV by IP instead."
         }
