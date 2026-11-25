@@ -54,16 +54,16 @@ enum FireTVCommandMapper {
 
 enum FireTVAppCatalog {
     static let apps: [TVApp] = [
-        TVApp(id: "com.amazon.avod", name: "Prime Video", tint: .teal, monogram: "P"),
-        TVApp(id: "com.netflix.ninja", name: "Netflix", tint: .red, monogram: "N"),
-        TVApp(id: "com.amazon.firetv.youtube", name: "YouTube", tint: .red, monogram: "Y"),
-        TVApp(id: "com.disney.disneyplus", name: "Disney+", tint: .blue, monogram: "D+"),
-        TVApp(id: "com.plexapp.android", name: "Plex", tint: .gold, monogram: "P"),
-        TVApp(id: "com.spotify.tv.android", name: "Spotify", tint: .green, monogram: "S"),
-        TVApp(id: "com.hulu.livingroomplus", name: "Hulu", tint: .green, monogram: "H"),
-        TVApp(id: "com.wbd.stream", name: "Max", tint: .plum, monogram: "M"),
-        TVApp(id: "tv.twitch.android.app", name: "Twitch", tint: .plum, monogram: "T"),
-        TVApp(id: "com.apple.atve.amazon.appletv", name: "Apple TV", tint: .slate, monogram: "TV")
+        TVApp(id: "com.amazon.avod", name: "Prime Video", tint: .teal, monogram: "P", iconName: "applogo-primevideo"),
+        TVApp(id: "com.netflix.ninja", name: "Netflix", tint: .red, monogram: "N", iconName: "applogo-netflix"),
+        TVApp(id: "com.amazon.firetv.youtube", name: "YouTube", tint: .red, monogram: "Y", iconName: "applogo-youtube"),
+        TVApp(id: "com.disney.disneyplus", name: "Disney+", tint: .blue, monogram: "D+", iconName: "applogo-disneyplus"),
+        TVApp(id: "com.plexapp.android", name: "Plex", tint: .gold, monogram: "P", iconName: "applogo-plex"),
+        TVApp(id: "com.spotify.tv.android", name: "Spotify", tint: .green, monogram: "S", iconName: "applogo-spotify"),
+        TVApp(id: "com.hulu.livingroomplus", name: "Hulu", tint: .green, monogram: "H", iconName: "applogo-hulu"),
+        TVApp(id: "com.wbd.stream", name: "HBO Max", tint: .plum, monogram: "M", iconName: "applogo-hbomax"),
+        TVApp(id: "tv.twitch.android.app", name: "Twitch", tint: .plum, monogram: "T", iconName: "applogo-twitch"),
+        TVApp(id: "com.apple.atve.amazon.appletv", name: "Apple TV", tint: .slate, monogram: "TV", iconName: "applogo-appletv")
     ]
 }
 

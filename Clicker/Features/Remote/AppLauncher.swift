@@ -53,27 +53,20 @@ struct AppLauncher: View {
 
     private func tile(for app: TVApp) -> some View {
         VStack(spacing: Spacing.s) {
-            ZStack {
-                RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [app.tint.color, app.tint.color.opacity(0.62)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-
-                Text(app.initial)
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.25), radius: 2, x: 0, y: 1)
+            if let iconName = app.iconName {
+                Image(iconName)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 62, height: 62)
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
+                            .strokeBorder(.white.opacity(0.14), lineWidth: 1)
+                    }
+                    .shadow(color: .black.opacity(0.45), radius: 6, x: 0, y: 4)
+            } else {
+                monogramTile(for: app)
             }
-            .frame(width: 62, height: 62)
-            .overlay {
-                RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
-                    .strokeBorder(.white.opacity(0.18), lineWidth: 1)
-            }
-            .shadow(color: .black.opacity(0.4), radius: 6, x: 0, y: 4)
 
             Text(app.name)
                 .font(Typography.caption2)
@@ -81,5 +74,29 @@ struct AppLauncher: View {
                 .lineLimit(1)
                 .frame(width: 68)
         }
+    }
+
+    private func monogramTile(for app: TVApp) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [app.tint.color, app.tint.color.opacity(0.62)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+
+            Text(app.initial)
+                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.25), radius: 2, x: 0, y: 1)
+        }
+        .frame(width: 62, height: 62)
+        .overlay {
+            RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
+                .strokeBorder(.white.opacity(0.18), lineWidth: 1)
+        }
+        .shadow(color: .black.opacity(0.4), radius: 6, x: 0, y: 4)
     }
 }

@@ -34,7 +34,13 @@ code is ported, its license is confirmed and added above.
 | [`androidtvremote2`](https://github.com/tronikos/androidtvremote2) | Android TV Remote v2 | Apache-2.0 |
 | [Home Assistant](https://github.com/home-assistant/core) integrations | Discovery and per-brand quirks | Apache-2.0 |
 
-## Assets
+## App icons
 
-The app icon, grain texture and the 3D scene are generated from code in
-`Tools/IconGenerator` and `Clicker/Features/Stage`. No stock art is bundled.
+The app launcher uses the official icons of the apps it can launch, so people
+can recognise them. Those icons are trademarks of their respective owners and
+are not covered by this repository's license. They were fetched from the
+public iTunes Search API for development; replace them with licensed assets if
+a rights holder asks.
+
+The Clicker app icon, grain texture and the 3D scene are generated from code
+in `Tools/IconGenerator` and `Clicker/Features/Stage`.
