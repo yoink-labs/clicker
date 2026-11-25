@@ -105,6 +105,10 @@ has been run against a real TV yet.
 - [ ] **Real TVs.** Fire TV, Roku, Samsung, LG and Google TV drivers are
       verified against mocks and fakes only. A short session with each real TV
       on the same Wi-Fi is the remaining check before a public release.
+- [ ] **Sign the TestFlight archive.** The Release archive builds (1.0.0, build
+      1, with the widget extension embedded), but this Mac has no Apple account
+      in Xcode, so signing has to happen on a Mac signed in to team
+      `64PUT29XZ8`: Product › Archive, then Distribute › TestFlight Internal.
 - [ ] **Widget extension signing.** The first signed archive registers
       `dev.yoinklabs.clicker.widgets` on team `64PUT29XZ8` through automatic
       signing. No App Group or extra capability is used.
