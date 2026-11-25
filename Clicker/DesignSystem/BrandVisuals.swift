@@ -39,10 +39,9 @@ extension TVBrand {
     }
 
     /// Brands with a driver in this build. Every brand is free; this is a
-    /// build-status signal, not a paywall. Fire TV lands in this branch; Roku
-    /// flips when its own driver lands.
+    /// build-status signal, not a paywall.
     var hasDriver: Bool {
-        self == .fireTV || self == .roku
+        [.fireTV, .roku, .samsung, .lg].contains(self)
     }
 }
 
