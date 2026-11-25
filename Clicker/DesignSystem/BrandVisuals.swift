@@ -41,7 +41,7 @@ extension TVBrand {
     /// Brands with a driver in this build. Every brand is free; this is a
     /// build-status signal, not a paywall.
     var hasDriver: Bool {
-        [.fireTV, .roku, .samsung, .lg].contains(self)
+        [.fireTV, .roku, .samsung, .lg, .androidTV].contains(self)
     }
 }
 

@@ -208,7 +208,7 @@ struct TVHealthSheet: View {
         if model.device.isDemo {
             return "Demo data is simulated on this iPhone. Connect a real TV to measure your network."
         }
-        return "Measured on this iPhone. Latency is the round trip to \(model.device.name), and nothing is sent anywhere else."
+        return "Measured on this iPhone. Latency runs from a key press until \(model.device.name) answers, or until the key leaves this iPhone for TVs that send no reply. Nothing is sent anywhere else."
     }
 
     private var segments: [SegmentedBar.Segment] {

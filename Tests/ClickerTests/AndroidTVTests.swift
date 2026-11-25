@@ -567,12 +567,8 @@ struct AndroidTVControllerTests {
         remote.enqueue(Frames.ping(9))
         await waitUntil { remote.sent.last == RemoteMessages.pingResponse(9) }
         #expect(remote.sent.last == RemoteMessages.pingResponse(9))
-        var latency: Duration?
-        for _ in 0..<100 where latency == nil {
-            latency = await controller.ping()
-            if latency == nil { try? await Task.sleep(for: .milliseconds(10)) }
-        }
-        #expect(latency != nil)
+        // No client-started round trip exists, so ping reports nothing.
+        #expect(await controller.ping() == nil)
 
         // IME status, then text uses its counters.
         let appInfo = hex("0803 6203") + Data("app".utf8)

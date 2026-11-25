@@ -19,6 +19,8 @@ struct BrandTests {
         #expect(TVBrand.roku.hasDriver)
         #expect(TVBrand.samsung.hasDriver)
         #expect(TVBrand.lg.hasDriver)
+        #expect(TVBrand.androidTV.hasDriver)
+        #expect(!TVBrand.vizio.hasDriver)
         #expect(!TVBrand.demo.hasDriver)
     }
 }

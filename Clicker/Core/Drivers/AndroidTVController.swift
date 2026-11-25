@@ -499,12 +499,10 @@ final class AndroidTVController: TVController {
         AndroidTVAppCatalog.apps
     }
 
-    /// The protocol has no client-initiated round trip. This is how long the
-    /// last answer to the TV's keepalive ping took to hand to the network,
-    /// measured from when the ping arrived; nil until the first ping.
+    /// The protocol has no round trip Clicker can start, and the TV's own
+    /// keepalive only measures local handling, so there is no latency to show.
     func ping() async -> Duration? {
-        guard state.isConnected else { return nil }
-        return lastPingHandling
+        nil
     }
 
     // MARK: - Helpers

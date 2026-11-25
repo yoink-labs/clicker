@@ -310,7 +310,7 @@ struct RemoteBody: View {
                             .font(Typography.numeric(.subheadline))
                             .foregroundStyle(Palette.cream)
                             .contentTransition(.numericText())
-                        Text(model.device.isDemo ? "simulated" : "round trip")
+                        Text(model.device.isDemo ? "simulated" : "per key")
                             .font(Typography.caption2)
                             .foregroundStyle(Palette.dim)
                     }

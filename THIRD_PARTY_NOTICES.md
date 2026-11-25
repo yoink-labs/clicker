@@ -19,6 +19,25 @@ Montgomery `n0inv` lifting are documented in:
 - AOSP `system/adb` protocol documentation (Apache-2.0)
 - `libadb` key-format notes (MIT)
 
+### TV drivers
+
+No source code was copied into the Samsung, LG, Roku or Google TV drivers.
+They were written from these protocol definitions and references:
+
+- [`androidtvremote2`](https://github.com/tronikos/androidtvremote2) by
+  tronikos (Apache-2.0): the message field numbers in `polo.proto` and
+  `remotemessage.proto`, and the pairing and remote flow (protocol version,
+  feature bits, text counters, which TLS errors mean "pair again").
+- AOSP `platform/external/google-tv-pairing-protocol` `polo.proto`
+  (© 2009 Google, Apache-2.0): the source of the pairing message definitions.
+- [`androidtv-remote`](https://github.com/louis49/androidtv-remote) by louis49
+  (MIT): the source of `remotemessage.proto`.
+- [`aiowebostv`](https://github.com/home-assistant-libs/aiowebostv)
+  (Apache-2.0): used to check the LG pairing manifest signature byte for
+  byte, and LG button names such as `INPUT_HUB` and `QMENU`. The manifest is
+  protocol data that every webOS client sends.
+- Roku External Control Protocol documentation published by Roku.
+
 ## Protocol references
 
 These projects are being read for protocol details and design ideas. Before any
@@ -30,8 +49,8 @@ code is ported, its license is confirmed and added above.
 | [`adbkit`](https://github.com/openstf/adbkit) | ADB client behavior | Apache-2.0 |
 | [`node-roku`](https://github.com/bschwind/node-roku) | Roku ECP | MIT |
 | [`samsungtvws`](https://github.com/xchwarze/samsung-tv-ws-api) | Samsung Tizen WebSocket | MIT |
-| [`aiowebostv`](https://github.com/home-assistant-libs/aiowebostv) | LG webOS SSAP | MIT |
-| [`androidtvremote2`](https://github.com/tronikos/androidtvremote2) | Android TV Remote v2 | Apache-2.0 |
+| [`aiowebostv`](https://github.com/home-assistant-libs/aiowebostv) | LG webOS SSAP | Apache-2.0 (confirmed) |
+| [`androidtvremote2`](https://github.com/tronikos/androidtvremote2) | Android TV Remote v2 | Apache-2.0 (confirmed) |
 | [Home Assistant](https://github.com/home-assistant/core) integrations | Discovery and per-brand quirks | Apache-2.0 |
 
 ## App icons
