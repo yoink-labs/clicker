@@ -78,10 +78,17 @@ final class RokuController: TVController {
         return URLSession(configuration: configuration)
     }
 
+    /// Bumped by every connect and disconnect so a late answer from an
+    /// earlier attempt can't mark the TV connected again.
+    private var attempt = 0
+
     func connect() async throws {
+        attempt += 1
+        let current = attempt
         transition(.connecting)
         do {
             let data = try await request(endpoint.deviceInfo, method: "GET")
+            guard current == attempt else { throw CancellationError() }
             let parsed: RokuDeviceInfo
             do {
                 parsed = try RokuXML.deviceInfo(from: data)
@@ -90,7 +97,10 @@ final class RokuController: TVController {
             }
             info = parsed
             transition(.connected)
+        } catch is CancellationError {
+            throw CancellationError()
         } catch {
+            guard current == attempt else { throw CancellationError() }
             let mapped = mapped(error)
             transition(.failed(mapped.errorDescription ?? RokuMessages.unreachable(device, port: endpoint.port)))
             throw mapped
@@ -98,6 +108,7 @@ final class RokuController: TVController {
     }
 
     func disconnect() async {
+        attempt += 1
         transition(.disconnected)
     }
 

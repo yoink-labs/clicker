@@ -143,9 +143,8 @@ final class BonjourDiscoveryService: DeviceDiscovery {
             let castBrand: TVBrand
             if combined.contains("vizio") {
                 castBrand = .vizio
-            } else if combined.contains("bravia") || combined.contains("sony") {
-                castBrand = .sony
             } else {
+                // Includes Sony Bravia: those run Google TV and use its remote.
                 castBrand = .androidTV
             }
             return Identity(name: name, brand: castBrand, model: model.isEmpty ? nil : model)

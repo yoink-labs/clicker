@@ -115,8 +115,13 @@ enum DeviceMerge {
         for stored in saved where !stored.isDemo {
             var index = remaining.firstIndex { $0.id == stored.id }
             if index == nil {
+                // Same address, compatible brand. Two TVs that swapped DHCP
+                // addresses must not overwrite each other.
                 let host = normalizedHost(stored.host)
-                index = remaining.firstIndex { normalizedHost($0.host) == host }
+                index = remaining.firstIndex {
+                    normalizedHost($0.host) == host
+                        && ($0.brand == stored.brand || $0.brand == .unknown || stored.brand == .unknown)
+                }
             }
             if index == nil, !isGenericName(stored) {
                 index = remaining.firstIndex {

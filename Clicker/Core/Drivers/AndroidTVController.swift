@@ -170,11 +170,17 @@ final class AndroidTVController: TVController {
         transition(.disconnected)
     }
 
+    /// Forgets this TV only. The client certificate is shared by every
+    /// Google TV, so it stays; this TV asks for a new code next time.
     func forgetPairing() {
-        pairingStore.forgetAll()
-        AndroidTVIdentity.delete(tag: identityTag)
-        identity = nil
+        pairingStore.forget(device.id)
         Task { await disconnect() }
+    }
+
+    /// The protocol has no request Clicker can time, so liveness is whether
+    /// the remote channel is still open.
+    func isAlive() async -> Bool {
+        state.isConnected
     }
 
     private func loadIdentity() throws -> AndroidTVIdentity {

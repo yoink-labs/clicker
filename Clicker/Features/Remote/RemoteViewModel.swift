@@ -19,6 +19,10 @@ final class RemoteViewModel {
     private let clock = ContinuousClock()
     private var clearErrorTask: Task<Void, Never>?
     private var didStartConnection = false
+    private var connectTask: Task<Void, Never>?
+    private var connectGeneration = 0
+    /// False once this remote is disconnected for good.
+    private var isActive = true
     /// Called each time the TV reaches `.connected` (the app saves it).
     private let onConnected: ((TVDevice) -> Void)?
 
@@ -62,11 +66,29 @@ final class RemoteViewModel {
     }
 
     func connectIfNeeded() async {
-        guard !didStartConnection else { return }
+        if let connectTask {
+            await connectTask.value
+            return
+        }
+        guard !didStartConnection, isActive else { return }
         didStartConnection = true
+        connectGeneration += 1
+        let generation = connectGeneration
+        let task = Task { [weak self] in
+            guard let self else { return }
+            await self.runConnect(generation: generation)
+        }
+        connectTask = task
+        await task.value
+        if generation == connectGeneration {
+            connectTask = nil
+        }
+    }
 
+    private func runConnect(generation: Int) async {
         do {
             try await controller.connect()
+            guard generation == connectGeneration, isActive else { return }
             if case .awaitingCode = state { return }
             if !state.isConnected {
                 apply(.connected)
@@ -74,12 +96,20 @@ final class RemoteViewModel {
             await loadApps()
             await ping()
         } catch {
+            // A newer attempt, a disconnect or a cancelled wait: not a failure
+            // the person needs to see.
+            guard generation == connectGeneration, isActive, !(error is CancellationError) else { return }
             apply(.failed(Self.message(for: error)))
             haptics.error()
         }
     }
 
+    /// Starts over. Any attempt still waiting (for a prompt or a code) is
+    /// superseded rather than raced.
     func retry() async {
+        connectGeneration += 1
+        connectTask?.cancel()
+        connectTask = nil
         didStartConnection = false
         await connectIfNeeded()
     }
@@ -87,10 +117,10 @@ final class RemoteViewModel {
     /// Called when the app comes back to the foreground. A socket that iOS
     /// closed while suspended is reopened before the next key.
     func refreshConnection() async {
-        guard !device.isDemo, didStartConnection else { return }
+        guard !device.isDemo, didStartConnection, isActive else { return }
         switch state {
         case .connected:
-            if await controller.ping() == nil {
+            if !(await controller.isAlive()) {
                 await reconnect()
             }
         case .failed, .disconnected:
@@ -100,11 +130,53 @@ final class RemoteViewModel {
         }
     }
 
+    /// Closes the connection for good. This remote ignores anything the TV
+    /// reports afterwards; picking the TV again makes a new one.
     func disconnect() async {
+        isActive = false
+        connectGeneration += 1
+        connectTask?.cancel()
+        connectTask = nil
         endHold()
         queue.removeAll()
         await controller.disconnect()
         didStartConnection = false
+    }
+
+    /// Makes sure the TV is connected before a key from Siri, a widget or the
+    /// Lock Screen goes out. Waits up to `timeout` for a connection in
+    /// progress, and gives up at once if the TV needs pairing in the app.
+    func connectForIntent(timeout: Duration = .seconds(8)) async throws {
+        if state.isConnected { return }
+        switch state {
+        case .pairing, .awaitingCode:
+            throw RemoteIntentError.needsPairing(tvName: device.name)
+        case .disconnected where !didStartConnection:
+            Task { await connectIfNeeded() }
+        case .disconnected, .failed:
+            Task { await retry() }
+        default:
+            break
+        }
+
+        let deadline = clock.now + timeout
+        var sawAttempt = false
+        while clock.now < deadline {
+            switch state {
+            case .connected:
+                return
+            case .pairing, .awaitingCode:
+                throw RemoteIntentError.needsPairing(tvName: device.name)
+            case .connecting:
+                sawAttempt = true
+            case .failed where sawAttempt:
+                throw RemoteIntentError.notConnected(tvName: device.name)
+            default:
+                break
+            }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        throw RemoteIntentError.notConnected(tvName: device.name)
     }
 
     /// For TVs that show a code on screen. Returns true once the TV accepts it.
@@ -173,11 +245,13 @@ final class RemoteViewModel {
         holdDidRepeat = false
     }
 
-    /// Awaited version for tests, intents and flows that must know the key landed.
-    func send(_ command: TVCommand) async {
+    /// Awaited version for tests, intents and flows that must know the key
+    /// landed. Returns whether the TV took it.
+    @discardableResult
+    func send(_ command: TVCommand) async -> Bool {
         lastSent = command
         pressCount += 1
-        await transmit(command)
+        return await transmit(command)
     }
 
     func sendText(_ text: String) async {
@@ -218,9 +292,21 @@ final class RemoteViewModel {
     private func enqueue(_ command: TVCommand, isRepeat: Bool = false) {
         // A slow TV should not keep scrolling long after the finger lifts.
         if isRepeat, queue.count >= 3 { return }
-        guard queue.count < Self.maxQueued else { return }
+        // Typing is never dropped: losing a letter or a delete would leave the
+        // TV's field out of step with the phone's.
+        let isTyping: Bool
+        switch command {
+        case .text, .backspace: isTyping = true
+        default: isTyping = false
+        }
+        guard isTyping || queue.count < Self.maxQueued else { return }
         lastSent = command
         pressCount += 1
+        // Consecutive letters go out as one piece of text.
+        if case .text(let added) = command, case .text(let pending)? = queue.last {
+            queue[queue.count - 1] = .text(pending + added)
+            return
+        }
         queue.append(command)
         guard !isDraining else { return }
         isDraining = true
@@ -235,38 +321,43 @@ final class RemoteViewModel {
         isDraining = false
     }
 
-    private func transmit(_ command: TVCommand, isRetry: Bool = false) async {
+    @discardableResult
+    private func transmit(_ command: TVCommand, isRetry: Bool = false) async -> Bool {
+        guard isActive else { return false }
         guard state.isConnected else {
             if !state.isBusy {
                 showError("\(device.name) isn't connected.")
             }
-            return
+            return false
         }
         guard supports(command) else {
             showError("\(device.name) doesn't have a \(command.label) key.")
-            return
+            return false
         }
         let start = clock.now
         do {
             try await controller.send(command)
             health.record(latency: clock.now - start, command: command)
             errorMessage = nil
+            return true
         } catch TVControllerError.unsupported(let reason) {
             showError(reason)
+            return false
         } catch {
             // A dropped socket: reconnect once, then resend.
             if !isRetry, !device.isDemo {
                 await reconnect()
                 if state.isConnected {
-                    await transmit(command, isRetry: true)
-                    return
+                    return await transmit(command, isRetry: true)
                 }
             }
             showError("That key didn't reach \(device.name).")
+            return false
         }
     }
 
     private func reconnect() async {
+        guard isActive else { return }
         await controller.disconnect()
         do {
             try await controller.connect()
@@ -285,6 +376,7 @@ final class RemoteViewModel {
     }
 
     private func apply(_ newState: TVConnectionState) {
+        guard isActive else { return }
         let wasConnected = state.isConnected
         state = newState
 

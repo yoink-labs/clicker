@@ -11,7 +11,8 @@ struct Touchpad: View {
 
     @State private var ripples = RippleController()
     @State private var anchor: CGPoint?
-    @State private var touch: CGPoint?
+    /// Resets on its own when a system gesture cancels the drag.
+    @GestureState private var touch: CGPoint?
     @State private var didMove = false
     @State private var hasBeenUsed = false
     @State private var lastDirection: TVCommand?
@@ -140,12 +141,16 @@ struct Touchpad: View {
 
     private var dragGesture: some Gesture {
         DragGesture(minimumDistance: 0, coordinateSpace: .local)
+            .updating($touch) { value, state, _ in
+                state = value.location
+            }
             .onChanged { value in
-                touch = value.location
                 if !hasBeenUsed {
                     withAnimation(Motion.settle) { hasBeenUsed = true }
                 }
-                guard var anchor else {
+                // A new touch always starts fresh, even if the last one was
+                // cancelled by a system gesture and never ended.
+                guard value.translation != .zero, var anchor else {
                     self.anchor = value.location
                     didMove = false
                     return
@@ -167,10 +172,7 @@ struct Touchpad: View {
                 self.anchor = anchor
             }
             .onEnded { value in
-                defer {
-                    anchor = nil
-                    withAnimation(reduceMotion ? nil : Motion.settle) { touch = nil }
-                }
+                defer { anchor = nil }
                 guard !didMove else { return }
 
                 let travel = value.translation

@@ -39,22 +39,40 @@ final class LGController: TVController {
 
     private var account: String { DriverKeychain.account(brand: .lg, host: device.host) }
 
+    /// Bumped by every connect and disconnect. An attempt that finishes after
+    /// a newer one started closes its own socket and leaves state alone.
+    private var attempt = 0
+
     func connect() async throws {
+        attempt += 1
+        let current = attempt
         await closeChannels()
         transition(.connecting)
 
         do {
             let channel = try await openChannel()
+            guard current == attempt else {
+                await channel.close()
+                throw CancellationError()
+            }
             self.channel = channel
             let clientKey = try await register(on: channel, savedKey: keychain.string(for: account))
+            guard current == attempt else {
+                await channel.close()
+                throw CancellationError()
+            }
             if let clientKey, !clientKey.isEmpty {
                 keychain.set(clientKey, for: account)
             }
-            await channel.setCloseHandler { [weak self] _ in
-                Task { @MainActor in self?.channelDropped(channel) }
+            await channel.setCloseHandler { [weak self, weak channel] _ in
+                Task { @MainActor in
+                    guard let channel else { return }
+                    self?.channelDropped(channel)
+                }
             }
             transition(.connected)
         } catch {
+            guard current == attempt else { throw CancellationError() }
             await closeChannels()
             transition(.failed(Self.message(for: error, device: device)))
             throw error
@@ -62,6 +80,7 @@ final class LGController: TVController {
     }
 
     func disconnect() async {
+        attempt += 1
         await closeChannels()
         transition(.disconnected)
     }

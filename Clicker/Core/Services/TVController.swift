@@ -23,6 +23,10 @@ protocol TVController: AnyObject {
 
     /// Forget any stored pairing (tokens, client keys) for this TV.
     func forgetPairing()
+
+    /// Whether the connection still works, checked when the app returns to
+    /// the foreground. Defaults to a successful ping.
+    func isAlive() async -> Bool
 }
 
 extension TVController {
@@ -34,6 +38,7 @@ extension TVController {
         throw TVControllerError.unsupported("This TV doesn't use a pairing code.")
     }
     func forgetPairing() {}
+    func isAlive() async -> Bool { await ping() != nil }
 }
 
 @MainActor

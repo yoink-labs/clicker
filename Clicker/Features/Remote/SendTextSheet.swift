@@ -72,6 +72,8 @@ struct SendTextSheet: View {
                             .onChange(of: text) { old, new in
                                 // A return typed into a vertical field means "enter".
                                 if new.hasSuffix("\n") {
+                                    // Removing the newline isn't a delete on the TV.
+                                    suppressEcho = true
                                     text = String(new.dropLast())
                                     submit()
                                     return

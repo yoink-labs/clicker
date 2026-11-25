@@ -33,6 +33,8 @@ enum RemoteIntentError: Error, Equatable, Sendable, LocalizedError, CustomLocali
     case notConnected(tvName: String)
     /// The TV is connected but the key did not land.
     case sendFailed(tvName: String)
+    /// The TV is waiting for the person to allow Clicker or type a code.
+    case needsPairing(tvName: String)
 
     var message: String {
         switch self {
@@ -44,6 +46,8 @@ enum RemoteIntentError: Error, Equatable, Sendable, LocalizedError, CustomLocali
             "\(tvName) isn't connected — open Clicker to reconnect."
         case .sendFailed(let tvName):
             "That key didn't reach \(tvName)."
+        case .needsPairing(let tvName):
+            "\(tvName) needs to be paired — open Clicker to finish."
         }
     }
 
