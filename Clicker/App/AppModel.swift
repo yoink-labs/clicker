@@ -193,6 +193,13 @@ final class AppModel {
             }
         }
 
+        // A local mock Roku ECP server (Tools/MockECP).
+        if arguments.contains("--mock-ecp") {
+            if let device = model.addManualDevice(host: "127.0.0.1", port: 8060, brand: .roku) {
+                model.navigationPath = [device]
+            }
+        }
+
         return model
     }
 }

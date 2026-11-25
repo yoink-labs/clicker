@@ -87,9 +87,7 @@ struct AddTVByIPView: View {
                         }
                         .accessibilityIdentifier("add-tv-connect")
 
-                        if brand == .fireTV {
-                            fireTVNote
-                        }
+                        setupNote
 
                         Spacer(minLength: Spacing.l)
                     }
@@ -130,6 +128,11 @@ struct AddTVByIPView: View {
                                     .font(.system(size: 11, weight: .bold, design: .rounded))
                                 Text(option.displayName)
                                     .font(Typography.caption)
+                                if !option.hasDriver {
+                                    Text("Soon")
+                                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                                        .foregroundStyle(Palette.dim)
+                                }
                             }
                             .foregroundStyle(brand == option ? Palette.ink : Palette.cream)
                             .padding(.horizontal, Spacing.m)
@@ -147,7 +150,10 @@ struct AddTVByIPView: View {
                             }
                         }
                         .buttonStyle(PressableStyle(scale: 0.95))
+                        .disabled(!option.hasDriver)
+                        .opacity(option.hasDriver ? 1 : 0.5)
                         .accessibilityAddTraits(brand == option ? .isSelected : [])
+                        .accessibilityHint(option.hasDriver ? "" : "Not supported yet")
                     }
                 }
                 .padding(.horizontal, 1)
@@ -155,15 +161,19 @@ struct AddTVByIPView: View {
         }
     }
 
-    private var fireTVNote: some View {
-        Panel(padding: Spacing.m, cornerRadius: Radius.m) {
-            VStack(alignment: .leading, spacing: Spacing.s) {
-                Text("One-time setup on the Fire TV")
-                    .font(Typography.label)
-                    .foregroundStyle(Palette.cream)
-                Text("Settings › My Fire TV › About › tap Fire TV Stick 7 times › Developer options › ADB debugging on. The TV will ask you to allow this iPhone the first time.")
-                    .font(Typography.caption2)
-                    .foregroundStyle(Palette.mist)
+    @ViewBuilder
+    private var setupNote: some View {
+        if let note = brand.setupNote {
+            Panel(padding: Spacing.m, cornerRadius: Radius.m) {
+                VStack(alignment: .leading, spacing: Spacing.s) {
+                    Text(note.title)
+                        .font(Typography.label)
+                        .foregroundStyle(Palette.cream)
+                    Text(note.body)
+                        .font(Typography.caption2)
+                        .foregroundStyle(Palette.mist)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }
@@ -177,5 +187,27 @@ struct AddTVByIPView: View {
         errorMessage = nil
         dismiss()
         _ = device
+    }
+}
+
+extension TVBrand {
+    /// The one-time step a person takes on the TV before Clicker can reach it.
+    var setupNote: (title: String, body: String)? {
+        switch self {
+        case .fireTV:
+            ("One-time setup on the Fire TV", "Settings › My Fire TV › About › tap the device name 7 times. Then Developer options › ADB debugging on. The TV asks you to allow this iPhone the first time.")
+        case .roku:
+            ("Roku is ready to go", "Clicker uses Roku's own network control. If keys don't work, set Settings › System › Advanced system settings › Control by mobile apps › Network access to Default.")
+        case .samsung:
+            ("Allow on the TV", "The first time, the TV asks whether to allow Clicker. Use the TV's own remote to choose Allow.")
+        case .lg:
+            ("Accept on the TV", "The first time, the TV asks whether to accept Clicker. Turn on LG Connect Apps in the TV's network settings if no prompt appears.")
+        case .androidTV:
+            ("Pair with a code", "Google TV, Android TV and Sony Bravia TVs show a short code the first time. You type it into Clicker.")
+        case .sony:
+            ("Most Sony TVs run Google TV", "Pick Google TV above for Sony Bravia models from the last several years.")
+        default:
+            nil
+        }
     }
 }
