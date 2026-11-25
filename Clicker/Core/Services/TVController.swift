@@ -13,12 +13,27 @@ protocol TVController: AnyObject {
     func send(_ command: TVCommand) async throws
     func apps() async throws -> [TVApp]
     func ping() async -> Duration?
+
+    /// Whether the TV has this key. The remote dims keys that return false.
+    func supports(_ command: TVCommand) -> Bool
+
+    /// For TVs that show a pairing code on screen (Google TV). Called while
+    /// `state == .awaitingCode`.
+    func submitPairingCode(_ code: String) async throws
+
+    /// Forget any stored pairing (tokens, client keys) for this TV.
+    func forgetPairing()
 }
 
 extension TVController {
     func disconnect() async {}
     func apps() async throws -> [TVApp] { [] }
     func ping() async -> Duration? { nil }
+    func supports(_ command: TVCommand) -> Bool { true }
+    func submitPairingCode(_ code: String) async throws {
+        throw TVControllerError.unsupported("This TV doesn't use a pairing code.")
+    }
+    func forgetPairing() {}
 }
 
 @MainActor
@@ -26,17 +41,20 @@ protocol TVControllerFactory {
     func makeController(for device: TVDevice) -> any TVController
 }
 
-/// The scaffold's factory: a working demo TV and an honest "not yet" for
-/// hardware. Milestone 1 replaces the unsupported branch with the ADB driver.
+/// Picks the driver for a TV's brand.
 @MainActor
 struct DefaultTVControllerFactory: TVControllerFactory {
     func makeController(for device: TVDevice) -> any TVController {
         if device.isDemo {
             return DemoTVController(device: device)
         }
-        if device.brand == .fireTV {
-            return FireTVController(device: device)
+        switch device.brand {
+        case .fireTV: return FireTVController(device: device)
+        case .roku: return RokuController(device: device)
+        case .samsung: return SamsungController(device: device)
+        case .lg: return LGController(device: device)
+        case .androidTV: return AndroidTVController(device: device)
+        default: return UnsupportedTVController(device: device)
         }
-        return UnsupportedTVController(device: device)
     }
 }

@@ -440,7 +440,7 @@ struct RemoteBody: View {
             switch model.state {
             case .connected: return "Simulated connection"
             case .connecting: return "Starting the demo…"
-            case .pairing: return "Simulated connection"
+            case .pairing, .awaitingCode: return "Simulated connection"
             case .failed: return "Demo unavailable"
             case .disconnected: return "Simulated connection"
             }
@@ -452,6 +452,8 @@ struct RemoteBody: View {
             return "Reaching the TV…"
         case .pairing:
             return "Check your TV to allow"
+        case .awaitingCode:
+            return "Type the code shown on your TV"
         case .failed:
             return "Not connected · tap for details"
         case .disconnected:
@@ -471,7 +473,7 @@ struct RemoteBody: View {
         switch model.state {
         case .connected: return Palette.signal
         case .connecting: return Palette.gold
-        case .pairing: return Palette.gold
+        case .pairing, .awaitingCode: return Palette.gold
         case .failed: return Palette.alert
         case .disconnected: return Palette.dim
         }

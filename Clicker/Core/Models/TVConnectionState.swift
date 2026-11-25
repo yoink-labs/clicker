@@ -3,7 +3,10 @@ import Foundation
 enum TVConnectionState: Equatable, Sendable {
     case disconnected
     case connecting
+    /// Waiting for the person to allow Clicker on the TV itself.
     case pairing
+    /// The TV shows a code; the person types it into Clicker.
+    case awaitingCode
     case connected
     case failed(String)
 
@@ -14,7 +17,7 @@ enum TVConnectionState: Equatable, Sendable {
 
     var isBusy: Bool {
         switch self {
-        case .connecting, .pairing: true
+        case .connecting, .pairing, .awaitingCode: true
         default: false
         }
     }
@@ -24,6 +27,7 @@ enum TVConnectionState: Equatable, Sendable {
         case .disconnected: "Not connected"
         case .connecting: "Connecting…"
         case .pairing: "Waiting for your TV"
+        case .awaitingCode: "Enter the code on your TV"
         case .connected: "Connected"
         case .failed: "Couldn't connect"
         }

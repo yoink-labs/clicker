@@ -20,7 +20,38 @@ enum FireTVCommandMapper {
         case .playPause: 85
         case .rewind: 89
         case .fastForward: 90
+        case .info: 165
+        case .guide: 172
+        case .settings: 176
+        case .search: 84
+        case .input: 178
+        case .digit(let value): (0...9).contains(value) ? 7 + value : nil
+        case .color(let key):
+            switch key {
+            case .red: 183
+            case .green: 184
+            case .yellow: 185
+            case .blue: 186
+            }
+        case .play: 126
+        case .pause: 127
+        case .stop: 86
+        case .previous: 88
+        case .next: 87
+        case .powerOff: 223
+        case .backspace: 67
+        case .enter: 66
         case .launchApp, .text: nil
+        }
+    }
+
+    /// Fire TV ignores the broadcast-only keys; the remote dims them.
+    static func supports(_ command: TVCommand) -> Bool {
+        switch command {
+        case .channelUp, .channelDown, .digit, .color, .input, .guide:
+            false
+        default:
+            true
         }
     }
 
@@ -139,6 +170,15 @@ final class FireTVController: TVController {
             }
             _ = try await client.shell("input keyevent \(keyCode)")
         }
+    }
+
+    func supports(_ command: TVCommand) -> Bool {
+        FireTVCommandMapper.supports(command)
+    }
+
+    func forgetPairing() {
+        // The ADB key is shared by every Fire TV; the TV holds the trust, so
+        // revoking it happens on the TV (Settings > Developer options).
     }
 
     func apps() async throws -> [TVApp] {

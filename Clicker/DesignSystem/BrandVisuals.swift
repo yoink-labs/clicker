@@ -96,6 +96,21 @@ extension TVCommand {
         case .fastForward: "forward"
         case .launchApp: "app"
         case .text: "keyboard"
+        case .info: "info.circle"
+        case .guide: "list.bullet.rectangle"
+        case .settings: "gearshape"
+        case .search: "magnifyingglass"
+        case .input: "rectangle.on.rectangle"
+        case .digit: nil
+        case .color: "circle.fill"
+        case .play: "play.fill"
+        case .pause: "pause.fill"
+        case .stop: "stop.fill"
+        case .previous: "backward.end.fill"
+        case .next: "forward.end.fill"
+        case .powerOff: "power.circle"
+        case .backspace: "delete.left"
+        case .enter: "return"
         }
     }
 }

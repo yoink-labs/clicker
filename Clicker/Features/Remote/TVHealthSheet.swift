@@ -103,6 +103,8 @@ struct TVHealthSheet: View {
             "Connecting to \(model.device.address)"
         case .pairing:
             "Waiting for you to allow the connection on the TV"
+        case .awaitingCode:
+            "Type the code your TV is showing"
         case .failed:
             "Not connected"
         case .disconnected:
