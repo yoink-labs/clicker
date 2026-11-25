@@ -38,7 +38,7 @@
 		<string>_googlecast._tcp</string>
 		<string>_samsungmsf._tcp</string>
 		<string>_viziocast._tcp</string>
-		<string>_roku-rcp._tcp</string>
+		<string>_airplay._tcp</string>
 	</array>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Clicker listens only while you hold voice search open, to type what you say on your TV.</string>

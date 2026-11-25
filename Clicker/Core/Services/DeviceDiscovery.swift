@@ -13,4 +13,5 @@ struct DiscoveredService: Sendable, Equatable {
     let brand: TVBrand
     var host: String?
     var port: Int?
+    var model: String? = nil
 }

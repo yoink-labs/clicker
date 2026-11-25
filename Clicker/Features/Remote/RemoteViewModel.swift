@@ -19,6 +19,8 @@ final class RemoteViewModel {
     private let clock = ContinuousClock()
     private var clearErrorTask: Task<Void, Never>?
     private var didStartConnection = false
+    /// Called each time the TV reaches `.connected` (the app saves it).
+    private let onConnected: ((TVDevice) -> Void)?
 
     // Keys go out one at a time, in the order they were pressed.
     private var queue: [TVCommand] = []
@@ -31,10 +33,16 @@ final class RemoteViewModel {
     private var holdDidRepeat = false
     private var suppressedTap: (command: TVCommand, until: ContinuousClock.Instant)?
 
-    init(device: TVDevice, controller: any TVController, haptics: any HapticsService) {
+    init(
+        device: TVDevice,
+        controller: any TVController,
+        haptics: any HapticsService,
+        onConnected: ((TVDevice) -> Void)? = nil
+    ) {
         self.device = device
         self.controller = controller
         self.haptics = haptics
+        self.onConnected = onConnected
         controller.onStateChange = { [weak self] state in
             self?.apply(state)
         }
@@ -279,6 +287,7 @@ final class RemoteViewModel {
             if !wasConnected {
                 health.connected()
                 haptics.success()
+                onConnected?(device)
             }
         case .disconnected:
             endHold()

@@ -5,11 +5,14 @@ enum DiscoveryMethod: String, Codable, Sendable {
     case ssdp
     case manual
     case demo
+    /// Found by the unicast sweep of the local /24 (`SubnetScanner`).
+    case scan
 
     var displayName: String {
         switch self {
         case .bonjour: "Found on Wi-Fi"
         case .ssdp: "Found on Wi-Fi"
+        case .scan: "Found on Wi-Fi"
         case .manual: "Added by IP"
         case .demo: "Demo"
         }
@@ -25,6 +28,9 @@ struct TVDevice: Identifiable, Hashable, Codable, Sendable {
     var model: String?
     var discovery: DiscoveryMethod
     var lastSeen: Date
+    /// The name the person gave this TV. Rediscovery never overwrites it.
+    var customName: String? = nil
+    var isFavorite: Bool = false
 
     var isDemo: Bool { discovery == .demo }
 
@@ -51,4 +57,27 @@ struct TVDevice: Identifiable, Hashable, Codable, Sendable {
         discovery: .demo,
         lastSeen: .now
     )
+}
+
+extension TVDevice {
+    private enum CodingKeys: String, CodingKey {
+        case id, name, brand, host, port, model, discovery, lastSeen
+        case customName, isFavorite
+    }
+
+    /// Fields added after the first release decode with defaults, so TVs saved
+    /// by an older build still load.
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        brand = (try? container.decode(TVBrand.self, forKey: .brand)) ?? .unknown
+        host = try container.decode(String.self, forKey: .host)
+        port = try container.decodeIfPresent(Int.self, forKey: .port)
+        model = try container.decodeIfPresent(String.self, forKey: .model)
+        discovery = (try? container.decode(DiscoveryMethod.self, forKey: .discovery)) ?? .manual
+        lastSeen = try container.decodeIfPresent(Date.self, forKey: .lastSeen) ?? .distantPast
+        customName = try container.decodeIfPresent(String.self, forKey: .customName)
+        isFavorite = try container.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
+    }
 }
