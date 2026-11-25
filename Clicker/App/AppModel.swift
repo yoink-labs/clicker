@@ -163,6 +163,13 @@ final class AppModel {
             || arguments.contains("--ui-testing-onboarding")
         let skipsOnboarding = arguments.contains("--ui-testing")
 
+        if isUITesting {
+            // Remote preferences live in standard defaults via @AppStorage.
+            for key in ["remote.mode", "keyboard.live"] {
+                UserDefaults.standard.removeObject(forKey: key)
+            }
+        }
+
         let defaults: UserDefaults
         if isUITesting, let suite = UserDefaults(suiteName: "clicker.ui-testing") {
             suite.removePersistentDomain(forName: "clicker.ui-testing")
