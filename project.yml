@@ -55,6 +55,34 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_ENTITLEMENTS: ""
         ENABLE_PREVIEWS: YES
+    dependencies:
+      - target: ClickerWidgets
+        embed: true
+
+  # Home Screen and Lock Screen widgets, Control Center controls and the Live
+  # Activity. Clicker/Shared (intents, Live Activity attributes, the intent
+  # bridge) and TVCommand.swift are compiled into both this extension and the
+  # app, which picks them up through its `Clicker` source folder. No App Group:
+  # button intents are LiveActivityIntents, so they run in the app's process.
+  ClickerWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ClickerWidgets
+        excludes:
+          - "Info.plist"
+      - path: Clicker/Shared
+      - path: Clicker/Core/Models/TVCommand.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.yoinklabs.clicker.widgets
+        PRODUCT_NAME: ClickerWidgets
+        INFOPLIST_FILE: ClickerWidgets/Info.plist
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        CODE_SIGN_ENTITLEMENTS: ""
+        ENABLE_PREVIEWS: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
 
   ClickerTests:
     type: bundle.unit-test
