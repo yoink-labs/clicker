@@ -63,3 +63,7 @@ fastlane/test_output
 
 # XcodeGen output
 Clicker.xcodeproj/
+
+# Agent worktrees and local build output
+.claude/worktrees/
+.ade/cache/

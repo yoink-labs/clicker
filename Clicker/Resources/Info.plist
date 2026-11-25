@@ -40,6 +40,10 @@
 		<string>_viziocast._tcp</string>
 		<string>_roku-rcp._tcp</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Clicker listens only while you hold voice search open, to type what you say on your TV.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Clicker turns what you say into text for your TV's search. Nothing is recorded or kept.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Clicker finds TVs on your Wi-Fi and sends remote commands straight to them. Nothing leaves your network.</string>
 	<key>UIApplicationSceneManifest</key>

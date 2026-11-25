@@ -11,17 +11,42 @@ struct PressableStyle: ButtonStyle {
     }
 }
 
-/// A physical key: it sinks when held. Used for every remote control.
+/// A physical key: it sinks when held. Used for every remote control. Give
+/// it a command and holding the key repeats it (arrows, volume, channel).
 struct DepthButtonStyle: ButtonStyle {
     var scale: CGFloat = 0.94
     var depth: CGFloat = 2
+    var holdCommand: TVCommand?
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? scale : 1)
-            .offset(y: configuration.isPressed ? depth : 0)
-            .brightness(configuration.isPressed ? -0.08 : 0)
-            .animation(Motion.press, value: configuration.isPressed)
+        DepthKeyBody(
+            label: configuration.label,
+            isPressed: configuration.isPressed,
+            scale: scale,
+            depth: depth,
+            holdCommand: holdCommand
+        )
+    }
+}
+
+private struct DepthKeyBody<Label: View>: View {
+    let label: Label
+    let isPressed: Bool
+    let scale: CGFloat
+    let depth: CGFloat
+    let holdCommand: TVCommand?
+    @Environment(\.remoteInput) private var input
+
+    var body: some View {
+        label
+            .scaleEffect(isPressed ? scale : 1)
+            .offset(y: isPressed ? depth : 0)
+            .brightness(isPressed ? -0.08 : 0)
+            .animation(Motion.press, value: isPressed)
+            .onChange(of: isPressed) { _, pressed in
+                guard let holdCommand, holdCommand.repeatsWhenHeld else { return }
+                input.hold(holdCommand, pressed)
+            }
     }
 }
 
@@ -119,17 +144,65 @@ struct IconButton: View {
 }
 
 /// A remote key. Rounded-square for commands, circular for the transport row,
-/// gold for the one key that means "yes".
+/// gold for the one key that means "yes". Built from a command, it sends
+/// through the environment, repeats when held and dims when the TV lacks it.
 struct RemoteKey: View {
     let systemName: String
     let label: String
     var size: CGFloat = 54
     var isAccent: Bool = false
     var isCircular: Bool = true
+    var command: TVCommand?
     let action: () -> Void
 
+    @Environment(\.remoteInput) private var input
+
+    init(
+        systemName: String,
+        label: String,
+        size: CGFloat = 54,
+        isAccent: Bool = false,
+        isCircular: Bool = true,
+        action: @escaping () -> Void
+    ) {
+        self.systemName = systemName
+        self.label = label
+        self.size = size
+        self.isAccent = isAccent
+        self.isCircular = isCircular
+        self.command = nil
+        self.action = action
+    }
+
+    init(
+        _ command: TVCommand,
+        systemName: String? = nil,
+        size: CGFloat = 54,
+        isAccent: Bool = false,
+        isCircular: Bool = true
+    ) {
+        self.systemName = systemName ?? command.symbolName ?? "circle"
+        self.label = command.label
+        self.size = size
+        self.isAccent = isAccent
+        self.isCircular = isCircular
+        self.command = command
+        self.action = {}
+    }
+
+    private var isAvailable: Bool {
+        guard let command else { return true }
+        return input.supports(command)
+    }
+
     var body: some View {
-        Button(action: action) {
+        Button {
+            if let command {
+                input.press(command)
+            } else {
+                action()
+            }
+        } label: {
             Image(systemName: systemName)
                 .font(.system(size: size * 0.36, weight: .semibold))
                 .foregroundStyle(isAccent ? Palette.ink : Palette.cream)
@@ -154,8 +227,11 @@ struct RemoteKey: View {
                 }
                 .shadow(color: .black.opacity(0.45), radius: 5, x: 0, y: 3)
         }
-        .buttonStyle(DepthButtonStyle())
+        .buttonStyle(DepthButtonStyle(holdCommand: command))
+        .opacity(isAvailable ? 1 : 0.32)
+        .disabled(!isAvailable)
         .accessibilityLabel(label)
+        .accessibilityHint(isAvailable ? "" : "Not available on this TV")
     }
 
     private var fill: AnyShapeStyle {

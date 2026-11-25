@@ -106,7 +106,7 @@ struct DPad: View {
                 .frame(width: directionSize, height: directionSize)
                 .contentShape(Circle())
         }
-        .buttonStyle(DepthButtonStyle(scale: 0.90))
+        .buttonStyle(DepthButtonStyle(scale: 0.90, holdCommand: command))
         .offset(offset)
         .accessibilityLabel(command.label)
     }
@@ -145,14 +145,64 @@ struct Rocker: View {
     let bottomLabel: String
     var width: CGFloat = 64
     var height: CGFloat = 132
-    let onTop: () -> Void
-    let onBottom: () -> Void
+    var topCommand: TVCommand?
+    var bottomCommand: TVCommand?
+    var onTop: () -> Void = {}
+    var onBottom: () -> Void = {}
+
+    @Environment(\.remoteInput) private var input
+
+    /// A rocker driven by two commands: sends through the environment,
+    /// repeats while held, dims when the TV has neither key.
+    init(
+        top: TVCommand,
+        bottom: TVCommand,
+        topSystemName: String,
+        bottomSystemName: String,
+        width: CGFloat = 64,
+        height: CGFloat = 132
+    ) {
+        self.topSystemName = topSystemName
+        self.bottomSystemName = bottomSystemName
+        self.topLabel = top.label
+        self.bottomLabel = bottom.label
+        self.width = width
+        self.height = height
+        self.topCommand = top
+        self.bottomCommand = bottom
+    }
+
+    init(
+        topSystemName: String,
+        bottomSystemName: String,
+        topLabel: String,
+        bottomLabel: String,
+        width: CGFloat = 64,
+        height: CGFloat = 132,
+        onTop: @escaping () -> Void,
+        onBottom: @escaping () -> Void
+    ) {
+        self.topSystemName = topSystemName
+        self.bottomSystemName = bottomSystemName
+        self.topLabel = topLabel
+        self.bottomLabel = bottomLabel
+        self.width = width
+        self.height = height
+        self.onTop = onTop
+        self.onBottom = onBottom
+    }
+
+    private var isAvailable: Bool {
+        guard let topCommand, let bottomCommand else { return true }
+        return input.supports(topCommand) || input.supports(bottomCommand)
+    }
 
     var body: some View {
         VStack(spacing: 1) {
             half(
                 systemName: topSystemName,
                 label: topLabel,
+                command: topCommand,
                 action: onTop
             )
             Rectangle()
@@ -161,6 +211,7 @@ struct Rocker: View {
             half(
                 systemName: bottomSystemName,
                 label: bottomLabel,
+                command: bottomCommand,
                 action: onBottom
             )
         }
@@ -179,17 +230,30 @@ struct Rocker: View {
             Capsule().strokeBorder(Palette.hairlineStrong, lineWidth: 1)
         }
         .shadow(color: .black.opacity(0.4), radius: 8, x: 0, y: 5)
+        .opacity(isAvailable ? 1 : 0.32)
+        .disabled(!isAvailable)
     }
 
-    private func half(systemName: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    private func half(
+        systemName: String,
+        label: String,
+        command: TVCommand?,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button {
+            if let command {
+                input.press(command)
+            } else {
+                action()
+            }
+        } label: {
             Image(systemName: systemName)
                 .font(.system(size: width * 0.34, weight: .semibold))
                 .foregroundStyle(Palette.cream)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(DepthButtonStyle(scale: 0.96))
+        .buttonStyle(DepthButtonStyle(scale: 0.96, holdCommand: command))
         .accessibilityLabel(label)
     }
 }

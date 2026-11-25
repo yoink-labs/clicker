@@ -3,26 +3,34 @@ import SwiftUI
 struct RemoteLayout {
     let size: CGSize
 
+    /// Landscape on a phone: the remote lies on its side.
     var isShort: Bool { size.height < 520 }
     var isCompact: Bool { size.height < 760 }
+    /// iPhone SE and other short portrait screens.
+    var isTiny: Bool { !isShort && size.height < 640 }
     var dpadSize: CGFloat {
         if isShort {
-            return min(size.height - 150, 200)
+            return max(min(size.height - 170, 200), 150)
         }
-        return min(size.width - 130, isCompact ? 210 : 246)
+        let cap: CGFloat = isTiny ? 186 : (isCompact ? 210 : 246)
+        return max(min(size.width - 130, cap), 150)
     }
-    var spacing: CGFloat { isShort ? 8 : (isCompact ? 10 : 12) }
+    var touchpadHeight: CGFloat { dpadSize + (isTiny ? 20 : 44) }
+    var spacing: CGFloat { isShort ? 8 : (isTiny ? 8 : (isCompact ? 10 : 12)) }
     var keySize: CGFloat { isShort ? 44 : (isCompact ? 44 : 48) }
     var rockerWidth: CGFloat { isShort ? 48 : (isCompact ? 54 : 58) }
-    var rockerHeight: CGFloat { isShort ? 92 : (isCompact ? 96 : 108) }
+    var rockerHeight: CGFloat { isShort ? 92 : (isTiny ? 90 : (isCompact ? 96 : 108)) }
 }
 
 struct RemoteScreen: View {
     @Bindable var model: RemoteViewModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
+    @AppStorage("remote.mode") private var mode: RemoteMode = .buttons
     @State private var isShowingHealth = false
     @State private var isShowingText = false
+    @State private var isShowingVoice = false
     @State private var fold = FoldInfo()
 
     var body: some View {
@@ -42,14 +50,15 @@ struct RemoteScreen: View {
                             RemoteBody(
                                 model: model,
                                 layout: layout,
+                                mode: $mode,
                                 onHealth: { isShowingHealth = true },
                                 onText: { isShowingText = true },
-                                onCommand: { model.press($0) }
+                                onVoice: { isShowingVoice = true }
                             )
 
                             AppLauncher(model: model)
                         }
-                        .frame(maxWidth: 430)
+                        .frame(maxWidth: layout.isShort ? 760 : 430)
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, Spacing.l)
                         .padding(.top, Spacing.s)
@@ -59,6 +68,7 @@ struct RemoteScreen: View {
                 }
             }
         }
+        .environment(\.remoteInput, RemoteInput(model: model))
         .navigationTitle(model.device.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
@@ -70,6 +80,8 @@ struct RemoteScreen: View {
                     Label("Power", systemImage: "power")
                 }
                 .tint(Palette.alert)
+                .disabled(!model.supports(.power))
+                .accessibilityIdentifier("power-button")
             }
         }
         .sheet(isPresented: $isShowingHealth) {
@@ -78,8 +90,18 @@ struct RemoteScreen: View {
         .sheet(isPresented: $isShowingText) {
             SendTextSheet(model: model)
         }
+        .sheet(isPresented: $isShowingVoice) {
+            VoiceSearchSheet(model: model)
+        }
         .task {
             await model.connectIfNeeded()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await model.refreshConnection() }
+            } else if phase == .background {
+                model.endHold()
+            }
         }
         .overlay(alignment: .top) {
             errorToast
@@ -88,10 +110,14 @@ struct RemoteScreen: View {
         .foldAware($fold)
     }
 
+    /// iPhone Duo half-folded on a table: the status and apps stand up on the
+    /// top half, the controls lie flat on the bottom half under the thumbs.
     private func tabletop(layout: RemoteLayout, fold: FoldInfo, viewport: CGSize) -> some View {
-        let topHeight = max(min(fold.frame.midY - Spacing.m, viewport.height - 260), 140)
+        let topHeight = max(min(fold.frame.minY - Spacing.s, viewport.height - 300), 140)
+        let bottomHeight = max(viewport.height - fold.frame.maxY, 260)
+        let bottomLayout = RemoteLayout(size: CGSize(width: viewport.width, height: min(bottomHeight, 480)))
 
-        return VStack(spacing: Spacing.m) {
+        return VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: Spacing.m) {
                     connectionNotice
@@ -99,35 +125,35 @@ struct RemoteScreen: View {
                     RemoteBody(
                         model: model,
                         layout: RemoteLayout(size: CGSize(width: viewport.width, height: 500)),
+                        mode: $mode,
                         showsControls: false,
                         onHealth: { isShowingHealth = true },
                         onText: { isShowingText = true },
-                        onCommand: { model.press($0) }
+                        onVoice: { isShowingVoice = true }
                     )
 
                     AppLauncher(model: model)
                 }
-                .frame(minHeight: topHeight - Spacing.m, alignment: .center)
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
                 .padding(.horizontal, Spacing.l)
                 .padding(.top, Spacing.m)
             }
             .frame(height: topHeight)
 
+            Spacer(minLength: fold.frame.height + Spacing.s)
+
             VStack(spacing: Spacing.m) {
-                DPad(diameter: min(layout.dpadSize, viewport.width * 0.48)) { command in
-                    model.press(command)
-                }
-
-                HStack(spacing: Spacing.xl) {
-                    navigationRow(layout: layout)
-                    rockerRow(layout: layout)
-                }
-
-                transportRow(layout: layout)
+                RemoteFace(mode: mode, layout: bottomLayout, isSideBySide: true)
+                UtilityRow(
+                    layout: bottomLayout,
+                    onKeyboard: { isShowingText = true },
+                    onVoice: { isShowingVoice = true }
+                )
             }
             .padding(.horizontal, Spacing.l)
             .padding(.bottom, Spacing.m)
-            .frame(maxHeight: .infinity, alignment: .bottom)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
@@ -135,9 +161,11 @@ struct RemoteScreen: View {
     private var connectionNotice: some View {
         switch model.state {
         case .pairing:
-            PairingCard(deviceName: model.device.name) {
+            PairingCard(device: model.device) {
                 Task { await model.retry() }
             }
+        case .awaitingCode:
+            PairingCodeCard(model: model)
         case .failed(let message):
             ConnectionFailureCard(message: message) {
                 Task { await model.retry() }
@@ -147,70 +175,13 @@ struct RemoteScreen: View {
         }
     }
 
-    private func navigationRow(layout: RemoteLayout) -> some View {
-        HStack(spacing: Spacing.l) {
-            RemoteKey(systemName: "arrow.uturn.backward", label: "Back", size: layout.keySize) {
-                model.press(.back)
-            }
-            RemoteKey(systemName: "house", label: "Home", size: layout.keySize) {
-                model.press(.home)
-            }
-            RemoteKey(systemName: "line.3.horizontal", label: "Menu", size: layout.keySize) {
-                model.press(.menu)
-            }
-        }
-    }
-
-    private func rockerRow(layout: RemoteLayout) -> some View {
-        HStack(spacing: Spacing.l) {
-            Rocker(
-                topSystemName: "speaker.plus",
-                bottomSystemName: "speaker.minus",
-                topLabel: "Volume up",
-                bottomLabel: "Volume down",
-                width: layout.rockerWidth,
-                height: layout.rockerHeight,
-                onTop: { model.press(.volumeUp) },
-                onBottom: { model.press(.volumeDown) }
-            )
-
-            RemoteKey(systemName: "speaker.slash", label: "Mute", size: layout.keySize) {
-                model.press(.mute)
-            }
-
-            Rocker(
-                topSystemName: "chevron.up",
-                bottomSystemName: "chevron.down",
-                topLabel: "Channel up",
-                bottomLabel: "Channel down",
-                width: layout.rockerWidth,
-                height: layout.rockerHeight,
-                onTop: { model.press(.channelUp) },
-                onBottom: { model.press(.channelDown) }
-            )
-        }
-    }
-
-    private func transportRow(layout: RemoteLayout) -> some View {
-        HStack(spacing: Spacing.xl) {
-            RemoteKey(systemName: "backward.fill", label: "Rewind", size: layout.keySize) {
-                model.press(.rewind)
-            }
-            RemoteKey(systemName: "playpause.fill", label: "Play or pause", size: layout.keySize) {
-                model.press(.playPause)
-            }
-            RemoteKey(systemName: "forward.fill", label: "Fast forward", size: layout.keySize) {
-                model.press(.fastForward)
-            }
-        }
-    }
-
     @ViewBuilder
     private var errorToast: some View {
         if let message = model.errorMessage {
             Text(message)
                 .font(Typography.caption)
                 .foregroundStyle(Palette.cream)
+                .multilineTextAlignment(.center)
                 .padding(.horizontal, Spacing.l)
                 .padding(.vertical, Spacing.s)
                 .background {
@@ -219,33 +190,66 @@ struct RemoteScreen: View {
                 .overlay {
                     Capsule().strokeBorder(Palette.alert.opacity(0.55), lineWidth: 1)
                 }
+                .padding(.horizontal, Spacing.xl)
                 .padding(.top, Spacing.s)
                 .transition(.move(edge: .top).combined(with: .opacity))
+                .accessibilityAddTraits(.isStaticText)
+                .onAppear {
+                    UIAccessibility.post(notification: .announcement, argument: message)
+                }
         }
     }
 }
 
-/// The remote itself: one body, a small status display, the D-pad, and the
-/// keys arranged where a thumb expects them.
+/// Picks the face for the current mode.
+struct RemoteFace: View {
+    let mode: RemoteMode
+    let layout: RemoteLayout
+    var isSideBySide = false
+
+    var body: some View {
+        switch mode {
+        case .buttons: ButtonsFace(layout: layout, isSideBySide: isSideBySide)
+        case .touchpad: TouchpadFace(layout: layout, isSideBySide: isSideBySide)
+        case .numbers: NumbersFace(layout: layout, isSideBySide: isSideBySide)
+        }
+    }
+}
+
+/// The remote itself: one body, a small status display, the face for the
+/// chosen mode, and the shared utility keys.
 struct RemoteBody: View {
     let model: RemoteViewModel
     let layout: RemoteLayout
+    @Binding var mode: RemoteMode
     var showsControls: Bool = true
     let onHealth: () -> Void
     let onText: () -> Void
-    let onCommand: (TVCommand) -> Void
+    let onVoice: () -> Void
 
     var body: some View {
-        Group {
-            if layout.isShort && showsControls {
-                shortBody
+        VStack(spacing: layout.spacing) {
+            display
+
+            if showsControls {
+                RemoteModePicker(mode: $mode)
+                    .frame(maxWidth: 360)
+
+                RemoteFace(mode: mode, layout: layout, isSideBySide: layout.isShort)
+                    .frame(maxWidth: .infinity)
+                    .transition(.opacity)
+                    .id(mode)
+
+                UtilityRow(layout: layout, onKeyboard: onText, onVoice: onVoice)
+                    .padding(.top, 2)
             } else {
-                tallBody
+                RemoteModePicker(mode: $mode)
+                    .frame(maxWidth: 360)
             }
         }
         .padding(.horizontal, Spacing.l)
         .padding(.top, layout.isShort ? 10 : Spacing.m)
-        .padding(.bottom, Spacing.m)
+        .padding(.bottom, Spacing.l)
         .background {
             RoundedRectangle(cornerRadius: 40, style: .continuous)
                 .fill(
@@ -271,100 +275,6 @@ struct RemoteBody: View {
                 .strokeBorder(Palette.hairlineStrong, lineWidth: 1)
         }
         .shadow(color: .black.opacity(0.45), radius: 26, x: 0, y: 20)
-    }
-
-    private var tallBody: some View {
-        VStack(spacing: layout.spacing) {
-            display
-
-            if showsControls {
-                DPad(diameter: layout.dpadSize, onCommand: onCommand)
-                    .padding(.vertical, 2)
-
-                navigationRow
-                rockerRow
-                transportRow
-            }
-
-            bottomPlate
-        }
-    }
-
-    /// Landscape: the remote lies on its side, pad left, keys right.
-    private var shortBody: some View {
-        VStack(spacing: layout.spacing) {
-            display
-
-            HStack(alignment: .center, spacing: 14) {
-                DPad(diameter: layout.dpadSize, onCommand: onCommand)
-
-                VStack(spacing: 10) {
-                    navigationRow
-                    rockerRow
-                    transportRow
-                }
-            }
-
-            bottomPlate
-        }
-    }
-
-    private var navigationRow: some View {
-        HStack(spacing: layout.isShort ? 10 : Spacing.l) {
-            RemoteKey(systemName: "arrow.uturn.backward", label: "Back", size: layout.keySize) {
-                onCommand(.back)
-            }
-            RemoteKey(systemName: "house", label: "Home", size: layout.keySize) {
-                onCommand(.home)
-            }
-            RemoteKey(systemName: "line.3.horizontal", label: "Menu", size: layout.keySize) {
-                onCommand(.menu)
-            }
-        }
-    }
-
-    private var rockerRow: some View {
-        HStack(spacing: layout.isShort ? 8 : Spacing.l) {
-            Rocker(
-                topSystemName: "speaker.plus",
-                bottomSystemName: "speaker.minus",
-                topLabel: "Volume up",
-                bottomLabel: "Volume down",
-                width: layout.rockerWidth,
-                height: layout.rockerHeight,
-                onTop: { onCommand(.volumeUp) },
-                onBottom: { onCommand(.volumeDown) }
-            )
-
-            RemoteKey(systemName: "speaker.slash", label: "Mute", size: layout.keySize) {
-                onCommand(.mute)
-            }
-
-            Rocker(
-                topSystemName: "chevron.up",
-                bottomSystemName: "chevron.down",
-                topLabel: "Channel up",
-                bottomLabel: "Channel down",
-                width: layout.rockerWidth,
-                height: layout.rockerHeight,
-                onTop: { onCommand(.channelUp) },
-                onBottom: { onCommand(.channelDown) }
-            )
-        }
-    }
-
-    private var transportRow: some View {
-        HStack(spacing: layout.isShort ? 10 : Spacing.l) {
-            RemoteKey(systemName: "backward.fill", label: "Rewind", size: layout.isShort ? layout.keySize : layout.keySize * 0.88) {
-                onCommand(.rewind)
-            }
-            RemoteKey(systemName: "playpause.fill", label: "Play or pause", size: layout.keySize) {
-                onCommand(.playPause)
-            }
-            RemoteKey(systemName: "forward.fill", label: "Fast forward", size: layout.isShort ? layout.keySize : layout.keySize * 0.88) {
-                onCommand(.fastForward)
-            }
-        }
     }
 
     private var display: some View {
@@ -479,72 +389,6 @@ struct RemoteBody: View {
         }
     }
 
-    private var bottomPlate: some View {
-        HStack(spacing: Spacing.s) {
-            Text("Clicker")
-                .font(.system(size: 11, weight: .semibold, design: .serif))
-                .foregroundStyle(Palette.dim)
-
-            Spacer()
-
-            Button(action: onText) {
-                Label("Send text", systemImage: "keyboard")
-                    .font(Typography.caption)
-                    .foregroundStyle(Palette.cream)
-                    .padding(.horizontal, Spacing.m)
-                    .padding(.vertical, 7)
-                    .background {
-                        Capsule().fill(Palette.ink.opacity(0.55))
-                    }
-                    .overlay {
-                        Capsule().strokeBorder(Palette.hairline, lineWidth: 1)
-                    }
-            }
-            .buttonStyle(PressableStyle(scale: 0.96))
-            .accessibilityIdentifier("send-text-button")
-        }
-        .padding(.top, 2)
-    }
-}
-
-
-struct PairingCard: View {
-    let deviceName: String
-    let retry: () -> Void
-
-    var body: some View {
-        Panel(padding: Spacing.l, cornerRadius: Radius.l, isHighlighted: true) {
-            VStack(alignment: .leading, spacing: Spacing.m) {
-                HStack(spacing: Spacing.m) {
-                    ZStack {
-                        Circle()
-                            .fill(Palette.gold.opacity(0.14))
-                            .frame(width: 46, height: 46)
-                        Image(systemName: "tv")
-                            .font(.system(size: 19, weight: .semibold))
-                            .foregroundStyle(Palette.gold)
-                    }
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Check your TV")
-                            .font(Typography.title(.title3))
-                            .foregroundStyle(Palette.cream)
-                        Text("Click Allow on \(deviceName) to let Clicker connect.")
-                            .font(Typography.caption)
-                            .foregroundStyle(Palette.mist)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-
-                Text("The prompt stays on screen until you choose. If you don't see it, open Settings › My Fire TV › Developer options and turn on ADB debugging.")
-                    .font(Typography.caption2)
-                    .foregroundStyle(Palette.dim)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                SecondaryActionButton(title: "Try again", systemImage: "arrow.clockwise", action: retry)
-            }
-        }
-    }
 }
 
 struct ConnectionFailureCard: View {
