@@ -17,13 +17,38 @@ Owner agent: Clicker. Read [`AGENTS.md`](AGENTS.md) and the Yoink Labs guide in
 
 ## Status
 
-The app shell is in place and runs in the simulator: onboarding, device
-discovery (Bonjour), manual IP entry, the full remote, the TV health dashboard,
-settings, and a working demo TV. The Fire TV driver is in: native ADB over
-TCP 5555, a Keychain RSA key, the on-TV allow-prompt pairing card, keyevents,
-text and app launch. It is verified end to end against
-[`Tools/MockADB`](Tools/MockADB/README.md); the real Insignia TV check is next,
-then Roku. See [`docs/PLAN.md`](docs/PLAN.md).
+Version 1.0.0 (build 1) is ready to archive for internal TestFlight.
+
+- **Drivers:**
+  - Fire TV over native ADB.
+  - Roku ECP.
+  - Samsung Tizen WebSocket with token pairing.
+  - LG webOS SSAP with an on-TV prompt.
+  - Google TV / Android TV Remote v2 with code pairing and a client certificate made on the iPhone.
+  - Vizio isn't supported yet. Sony Bravia TVs run Google TV and use that driver.
+- **Remote:**
+  - Three faces: buttons, touchpad, and a number pad with colour keys.
+  - Holding arrows, volume or channel repeats the key.
+  - Live keyboard, and voice search that runs on-device when the language allows.
+  - Keys a TV lacks are dimmed.
+  - It reconnects once if a socket drops.
+  - It works in portrait, landscape and every iPhone Duo pose.
+- **TVs:**
+  - Discovery uses Bonjour plus a unicast sweep of the local /24.
+  - TVs are saved and can be renamed, favorited or forgotten.
+  - The last TV reopens on launch.
+- **System:**
+  - Home Screen and Lock Screen widgets.
+  - Control Center controls.
+  - A Live Activity with Dynamic Island keys.
+  - Siri and Shortcuts phrases.
+
+How each driver is verified:
+- Fire TV and Roku run end to end against [`Tools/MockADB`](Tools/MockADB/README.md) and [`Tools/MockECP`](Tools/MockECP/README.md).
+- Samsung, LG and Google TV are tested against in-process fakes.
+- None has been tried on a real TV yet.
+
+See [`docs/PLAN.md`](docs/PLAN.md), including the "Needs arul" list.
 
 ## Build
 
@@ -39,6 +64,17 @@ xcodebuild -project Clicker.xcodeproj -scheme Clicker \
   -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
+Mock TVs for end-to-end runs: start `Tools/MockADB/mock_adb.py` or
+`Tools/MockECP/mock_ecp.py`, then launch with `--mock-adb` or `--mock-ecp`.
+
+### TestFlight
+
+On a Mac signed in to team `64PUT29XZ8`: `xcodegen generate`, open the
+project, Product › Archive, then Distribute App › TestFlight Internal Only.
+Automatic signing creates profiles for `dev.yoinklabs.clicker` and
+`dev.yoinklabs.clicker.widgets`. Bump `CURRENT_PROJECT_VERSION` in
+`project.yml` for every upload.
+
 The project file is generated from `project.yml`; do not hand-edit
 `Clicker.xcodeproj`.
 
@@ -47,11 +83,13 @@ The project file is generated from `project.yml`; do not hand-edit
 ```
 Clicker/
   App/            app entry, root shell, app model, settings store
-  Core/           models, TVController protocol, discovery, health, utilities
+  Core/           models, TVController protocol, drivers, discovery, health
+  Shared/         intents and Live Activity types shared with the widget extension
   DesignSystem/   tokens and reusable components
   Features/       Onboarding, Devices, Remote, Stage (3D), Settings
+ClickerWidgets/   widgets, Control Center controls, Live Activity UI
 Tests/            ClickerTests (Swift Testing), ClickerUITests (XCTest)
-Tools/            IconGenerator, MockADB; MockECP later
+Tools/            IconGenerator, MockADB, MockECP
 docs/             PLAN.md, DESIGN.md
 ```
 
