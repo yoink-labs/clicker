@@ -14,9 +14,9 @@ struct BrandTests {
         #expect(!TVBrand.selectable.contains(.demo))
     }
 
-    @Test func onlyFireTVClaimsADriver() {
+    @Test func onlyWiredBrandsClaimADriver() {
         #expect(TVBrand.fireTV.hasDriver)
-        #expect(!TVBrand.roku.hasDriver)
+        #expect(TVBrand.roku.hasDriver)
         #expect(!TVBrand.samsung.hasDriver)
         #expect(!TVBrand.demo.hasDriver)
     }

@@ -42,7 +42,7 @@ extension TVBrand {
     /// build-status signal, not a paywall. Fire TV lands in this branch; Roku
     /// flips when its own driver lands.
     var hasDriver: Bool {
-        self == .fireTV
+        self == .fireTV || self == .roku
     }
 }
 
