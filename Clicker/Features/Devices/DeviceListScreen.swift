@@ -179,17 +179,26 @@ struct DeviceRow: View {
     let latency: Double?
     let action: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var isLargeType: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
         Button(action: action) {
             HStack(spacing: Spacing.m) {
                 brandMark
 
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: Spacing.s) {
+                    // Large text stacks the chip under the name instead of
+                    // squeezing the name down to a few letters.
+                    let nameLayout = isLargeType
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                        : AnyLayout(HStackLayout(spacing: Spacing.s))
+                    nameLayout {
                         Text(device.name)
                             .font(Typography.bodyEmphasis)
                             .foregroundStyle(Palette.cream)
-                            .lineLimit(1)
+                            .lineLimit(isLargeType ? 3 : 1)
 
                         if device.isDemo {
                             Chip(text: "Demo", tint: Palette.gold)
@@ -199,7 +208,7 @@ struct DeviceRow: View {
                     Text(subtitle)
                         .font(Typography.caption2)
                         .foregroundStyle(isConnected ? Palette.signal : Palette.mist)
-                        .lineLimit(1)
+                        .lineLimit(isLargeType ? 3 : 1)
                 }
 
                 Spacer(minLength: Spacing.s)
@@ -268,5 +277,6 @@ struct DeviceRow: View {
                 .minimumScaleFactor(0.7)
         }
         .frame(width: 42, height: 42)
+        .accessibilityHidden(true)
     }
 }

@@ -48,39 +48,50 @@ Fire TV first: arul's TV is an Insignia Fire TV.
 - [x] Unit tests against a fake ADB transport (no sockets)
 - [x] `Tools/MockADB` local server: real CNXN/AUTH, public key, keyevents
 - [ ] Real-device check on arul's Insignia Fire TV (needs arul)
-- [ ] Roku ECP: `/keypress`, `/launch`, `/query/apps`, `/query/device-info`,
-      `Lit_` text keys, SSDP discovery
-- [ ] `Tools/MockECP` local mock server used by Roku tests and a manual demo
+- [x] Roku ECP: `/keypress`, `/launch`, `/query/apps`, `/query/device-info`,
+      `Lit_` text keys; "Control by mobile apps" guidance on 401/403
+- [x] `Tools/MockECP` local mock server; the app drives it end to end with
+      `--mock-ecp` (Select, VolumeUp, Home and held-key repeats verified)
 
 ### 2. Samsung Tizen, LG webOS, Google TV
 
-- [ ] Samsung WebSocket 8001/8002 with token pairing in the Keychain
-- [ ] LG SSAP 3000/3001 with on-TV prompt and client-key
-- [ ] Android TV Remote v2: TLS 6467 pairing code, 6466 commands, client cert
-- [ ] Fakes for every driver; shared command mapping tests
-- [ ] Vizio SmartCast and Sony Bravia after the first three
+Written from protocol references and tested against in-process fakes. None
+has been run against a real TV yet.
+
+- [x] Samsung WebSocket 8002 (wss) / 8001 with token pairing in the Keychain
+- [x] LG SSAP 3001 (wss) / 3000 with on-TV prompt, client-key and pointer socket
+- [x] Android TV Remote v2: TLS 6467 pairing code, 6466 commands, self-signed
+      client certificate made on the iPhone
+- [x] Fakes for every driver; command mapping and message-shape tests
+- [x] `supports(_:)` per driver so the remote dims keys a TV lacks
+- [ ] Real-TV checks for Samsung, LG and Google TV
+- [ ] Vizio SmartCast (Sony Bravia is covered by the Google TV driver)
+- [ ] Wake-on-LAN power-on for Samsung/LG (needs the multicast entitlement)
 
 ### 3. Touchpad, keyboard, voice
 
-- [ ] Touchpad mode with continuous swipe-to-direction and acceleration
-- [ ] Keyboard polish: repeat, backspace, enter, clipboard paste
-- [ ] On-device voice search with `SFSpeechRecognizer` → text into the TV
-- [ ] Haptics per key type and a "sent" confirmation
+- [x] Touchpad face: step-per-travel swipes, flicks, tap for OK, VoiceOver actions
+- [x] Number pad, Guide/Enter, colour keys; Input, Search, Info, TV settings,
+      previous/next/stop and power off behind a "more" menu
+- [x] Hold-to-repeat on arrows, volume and channel; an ordered send queue
+- [x] Live keyboard: each keystroke, delete and enter go straight to the TV
+- [x] Voice search with `SFSpeechRecognizer`, on-device when the language allows
+- [x] One automatic reconnect when a socket drops; refresh on returning to the app
 
 ### 4. System surfaces
 
-- [ ] Home Screen widget: current TV + four keys
-- [ ] Control Center controls (iOS 18 `ControlWidget`)
-- [ ] Lock Screen widget
-- [ ] Live Activity while connected
-- [ ] App Intents / Shortcuts for every key and app launch
+- [x] Home Screen widgets (small and medium) with interactive keys
+- [x] Control Center controls (iOS 18 `ControlWidget`): play/pause, mute, open
+- [x] Lock Screen widgets (circular and rectangular)
+- [x] Live Activity with Dynamic Island keys while connected
+- [x] App Intents and Siri phrases for common keys and opening the remote
+- [ ] On-device check that widget and Live Activity taps reach the TV
 
 ### 5. iPhone Duo, 3D, accessibility, store
 
+- [x] Remote faces adapt to portrait, landscape and the Duo tabletop pose
 - [ ] Duo design review against `iphone-duo-design-review` in every pose
-- [ ] Tabletop polish: content up, controls down, nothing in the fold
 - [ ] Hinge-driven 3D effect with a Reduce Motion fallback
-- [ ] 3D hero polish: screen content per TV, press reactions, idle life
 - [ ] VoiceOver pass, Dynamic Type audit at accessibility sizes, contrast audit
 - [ ] App Store screenshots for iPhone and iPhone Duo, preview video
 - [ ] Privacy page copy approved by a human before submission
@@ -91,6 +102,12 @@ Fire TV first: arul's TV is an Insignia Fire TV.
       `com.apple.developer.networking.multicast`, which Apple grants on request.
       Until it is approved, discovery is mDNS + manual IP. Roku can still be
       found by mDNS on some networks, but SSDP is the reliable path.
+- [ ] **Real TVs.** Fire TV, Roku, Samsung, LG and Google TV drivers are
+      verified against mocks and fakes only. A short session with each real TV
+      on the same Wi-Fi is the remaining check before a public release.
+- [ ] **Widget extension signing.** The first signed archive registers
+      `dev.yoinklabs.clicker.widgets` on team `64PUT29XZ8` through automatic
+      signing. No App Group or extra capability is used.
 - [ ] **A physical Fire TV check.** arul's Insignia Fire TV has ADB debugging
       on, so the hardware is ready. The protocol is verified against
       `Tools/MockADB`; the remaining check is a real TV on the same Wi-Fi and
@@ -118,7 +135,8 @@ arul says otherwise, and must be flagged in the PR.
 | Android TV | `androidtvremote2` | TLS pairing, protobuf messages |
 | Discovery | `python-zeroconf`, HA integrations | Service type names and TXT records |
 
-No third-party code has been copied into this repository yet.
+No third-party code has been copied into this repository. Protocol references
+used by the drivers are listed in `THIRD_PARTY_NOTICES.md`.
 
 ## Working agreements
 
