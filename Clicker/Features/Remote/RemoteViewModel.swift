@@ -4,7 +4,7 @@ import Observation
 @MainActor
 @Observable
 final class RemoteViewModel {
-    let device: TVDevice
+    private(set) var device: TVDevice
     private(set) var state: TVConnectionState = .disconnected
     private(set) var apps: [TVApp] = []
     private(set) var lastSent: TVCommand?
@@ -49,6 +49,12 @@ final class RemoteViewModel {
     }
 
     var isConnected: Bool { state.isConnected }
+
+    /// A rename or a fresh address for the same TV.
+    func updateDevice(_ newDevice: TVDevice) {
+        guard newDevice.id == device.id else { return }
+        device = newDevice
+    }
 
     /// Whether this TV has the key. The demo has every key.
     func supports(_ command: TVCommand) -> Bool {

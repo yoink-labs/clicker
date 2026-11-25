@@ -8,6 +8,7 @@ final class SettingsStore {
         static let haptics = "clicker.haptics.enabled"
         static let onboarding = "clicker.onboarding.complete"
         static let autoConnect = "clicker.devices.auto-connect-last"
+        static let liveActivity = "clicker.liveActivity.enabled"
     }
 
     private let defaults: UserDefaults
@@ -25,10 +26,16 @@ final class SettingsStore {
         didSet { defaults.set(autoConnectLastTV, forKey: Key.autoConnect) }
     }
 
+    /// Show the remote on the Lock Screen and Dynamic Island while connected.
+    var liveActivityEnabled: Bool {
+        didSet { defaults.set(liveActivityEnabled, forKey: Key.liveActivity) }
+    }
+
     init(defaults: UserDefaults = .standard, forceOnboardingComplete: Bool = false) {
         self.defaults = defaults
         hapticsEnabled = defaults.object(forKey: Key.haptics) as? Bool ?? true
         autoConnectLastTV = defaults.object(forKey: Key.autoConnect) as? Bool ?? true
+        liveActivityEnabled = defaults.object(forKey: Key.liveActivity) as? Bool ?? true
         hasCompletedOnboarding = forceOnboardingComplete
             || (defaults.object(forKey: Key.onboarding) as? Bool ?? false)
     }

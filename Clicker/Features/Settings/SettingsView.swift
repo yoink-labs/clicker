@@ -69,13 +69,33 @@ struct SettingsView: View {
                         Text("Haptics")
                             .font(Typography.bodyEmphasis)
                             .foregroundStyle(Palette.cream)
-                        Text("A tap on every key.")
+                        Text("A tap on every key, and a tick while a key repeats.")
                             .font(Typography.caption2)
                             .foregroundStyle(Palette.mist)
                     }
                 }
                 .tint(Palette.gold)
                 .accessibilityIdentifier("haptics-toggle")
+
+                toggle(
+                    "Reconnect on launch",
+                    detail: "Open the last TV you used when Clicker starts.",
+                    isOn: Binding(
+                        get: { app.settings.autoConnectLastTV },
+                        set: { app.settings.autoConnectLastTV = $0 }
+                    ),
+                    identifier: "auto-connect-toggle"
+                )
+
+                toggle(
+                    "Lock Screen remote",
+                    detail: "Play, pause and volume on the Lock Screen and in the Dynamic Island while a TV is connected.",
+                    isOn: Binding(
+                        get: { app.settings.liveActivityEnabled },
+                        set: { app.setLiveActivity($0) }
+                    ),
+                    identifier: "live-activity-toggle"
+                )
             }
         }
     }
@@ -88,7 +108,7 @@ struct SettingsView: View {
                     .foregroundStyle(Palette.cream)
                     .accessibilityAddTraits(.isHeader)
 
-                Text("Clicker finds TVs on your Wi-Fi and talks to them directly. There is no account, no server and no analytics. Nothing you press leaves the room.")
+                Text("Clicker finds TVs on your Wi-Fi and talks to them directly. There is no account, no server and no analytics. Nothing you press leaves your network.")
                     .font(Typography.caption)
                     .foregroundStyle(Palette.mist)
                     .fixedSize(horizontal: false, vertical: true)
@@ -96,6 +116,7 @@ struct SettingsView: View {
                 VStack(spacing: Spacing.s) {
                     infoRow(systemName: "wifi", text: "Uses the Local Network permission to discover TVs.")
                     infoRow(systemName: "lock.shield", text: "Pairing keys stay in the iOS Keychain on this iPhone.")
+                    infoRow(systemName: "mic", text: "Voice search uses Apple's speech recognition, on this iPhone when your language supports it. Nothing is recorded or kept.")
                     infoRow(systemName: "hand.raised", text: "Free, with every feature unlocked.")
                 }
 
@@ -105,6 +126,27 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+
+    private func toggle(
+        _ title: String,
+        detail: String,
+        isOn: Binding<Bool>,
+        identifier: String
+    ) -> some View {
+        Toggle(isOn: isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(Typography.bodyEmphasis)
+                    .foregroundStyle(Palette.cream)
+                Text(detail)
+                    .font(Typography.caption2)
+                    .foregroundStyle(Palette.mist)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .tint(Palette.gold)
+        .accessibilityIdentifier(identifier)
     }
 
     private func infoRow(systemName: String, text: String) -> some View {

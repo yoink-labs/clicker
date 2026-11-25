@@ -32,7 +32,7 @@ struct ClickerApp: App {
     /// remote the person picked. Runs in the app process only.
     private static func installIntentBridge(for model: AppModel) {
         RemoteIntentBridge.handler = { [weak model] command in
-            guard let remote = model?.remote else {
+            guard let remote = model?.remoteForIntent() else {
                 throw RemoteIntentError.noTV
             }
             try await remote.perform(command)

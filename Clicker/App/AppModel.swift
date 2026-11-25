@@ -85,6 +85,10 @@ final class AppModel {
 
     func select(_ device: TVDevice) {
         if selectedDeviceID != device.id || remote == nil {
+            // One TV at a time: close the old socket before opening a new one.
+            if let previous = remote {
+                Task { await previous.disconnect() }
+            }
             selectedDeviceID = device.id
             remote = RemoteViewModel(
                 device: device,
@@ -107,8 +111,24 @@ final class AppModel {
     }
 
     func clearSelection() {
+        if let previous = remote {
+            Task { await previous.disconnect() }
+        }
         selectedDeviceID = nil
         remote = nil
+        RemoteLiveActivityController.shared.end()
+    }
+
+    /// The remote a Siri, widget or Live Activity key should use: the open
+    /// one, or else the last TV that connected.
+    func remoteForIntent() -> RemoteViewModel? {
+        if let remote { return remote }
+        guard let id = deviceStore.lastConnectedID,
+              let device = devices.first(where: { $0.id == id }) else {
+            return nil
+        }
+        select(device)
+        return remote
     }
 
     func addManualDevice(host: String, port: Int?, brand: TVBrand) -> TVDevice? {
@@ -136,6 +156,11 @@ final class AppModel {
     func rename(_ device: TVDevice, to name: String) {
         guard let saved = save(device) else { return }
         deviceStore.rename(id: saved.id, to: name)
+        // Keep an open remote's title in step.
+        if let shown = devices.first(where: { $0.id == saved.id }), remote?.device.id == saved.id {
+            remote?.updateDevice(shown)
+            navigationPath = navigationPath.map { $0.id == shown.id ? shown : $0 }
+        }
     }
 
     /// Removes a saved TV and any pairing Clicker holds for it. If it is still
@@ -168,6 +193,7 @@ final class AppModel {
             return
         }
         select(device)
+        navigationPath = [device]
     }
 
     /// App start: reopen the last TV and look for the rest.
@@ -187,8 +213,26 @@ final class AppModel {
     }
 
     private func didConnect(_ device: TVDevice) {
+        if settings.liveActivityEnabled, !isUITesting {
+            RemoteLiveActivityController.shared.start(
+                tvName: device.name,
+                brand: device.brand.displayName
+            )
+        }
         guard !device.isDemo, let saved = deviceStore.upsert(device) else { return }
         deviceStore.recordConnection(id: saved.id)
+    }
+
+    func setLiveActivity(_ enabled: Bool) {
+        settings.liveActivityEnabled = enabled
+        if !enabled {
+            RemoteLiveActivityController.shared.end()
+        } else if let remote, remote.isConnected {
+            RemoteLiveActivityController.shared.start(
+                tvName: remote.device.name,
+                brand: remote.device.brand.displayName
+            )
+        }
     }
 
     private func receiveDiscovered(_ devices: [TVDevice]) {
@@ -279,9 +323,12 @@ final class AppModel {
         let haptics: any HapticsService = isUITesting ? NoHaptics() : SystemHaptics()
 
         let usesMockADB = arguments.contains("--mock-adb")
-        // UI tests and the mock ADB proof run must not read or write the
+        let usesMockECP = arguments.contains("--mock-ecp")
+        // UI tests and the mock proof runs must not read or write the
         // person's saved TVs.
-        let deviceStore: DeviceStore = isUITesting || usesMockADB ? .inMemory() : .persistent()
+        let deviceStore: DeviceStore = isUITesting || usesMockADB || usesMockECP
+            ? .inMemory()
+            : .persistent()
 
         let model = AppModel(
             settings: settings,
@@ -295,15 +342,13 @@ final class AppModel {
             if let device = model.addManualDevice(host: "127.0.0.1", port: 5555, brand: .fireTV) {
                 model.navigationPath = [device]
             }
-        } else {
-            model.launch()
-        }
-
-        // A local mock Roku ECP server (Tools/MockECP).
-        if arguments.contains("--mock-ecp") {
+        } else if usesMockECP {
+            // A local mock Roku ECP server (Tools/MockECP).
             if let device = model.addManualDevice(host: "127.0.0.1", port: 8060, brand: .roku) {
                 model.navigationPath = [device]
             }
+        } else {
+            model.launch()
         }
 
         return model

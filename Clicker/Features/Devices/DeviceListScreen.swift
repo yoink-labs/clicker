@@ -6,6 +6,9 @@ struct DeviceListScreen: View {
 
     @Environment(AppModel.self) private var app
     @State private var isAddingTV = false
+    @State private var renaming: TVDevice?
+    @State private var renameText = ""
+    @State private var forgetting: TVDevice?
 
     var body: some View {
         ZStack {
@@ -53,6 +56,60 @@ struct DeviceListScreen: View {
         }
         .sheet(isPresented: $isAddingTV) {
             AddTVByIPView()
+        }
+        .alert("Rename TV", isPresented: Binding(
+            get: { renaming != nil },
+            set: { if !$0 { renaming = nil } }
+        )) {
+            TextField("Living room", text: $renameText)
+                .textInputAutocapitalization(.words)
+            Button("Save") {
+                if let renaming {
+                    app.rename(renaming, to: renameText.trimmingCharacters(in: .whitespacesAndNewlines))
+                }
+                renaming = nil
+            }
+            Button("Cancel", role: .cancel) { renaming = nil }
+        } message: {
+            Text("Leave it empty to use the TV's own name.")
+        }
+        .confirmationDialog(
+            "Forget \(forgetting?.name ?? "this TV")?",
+            isPresented: Binding(
+                get: { forgetting != nil },
+                set: { if !$0 { forgetting = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            Button("Forget TV", role: .destructive) {
+                if let forgetting { app.forget(forgetting) }
+                forgetting = nil
+            }
+        } message: {
+            Text("Clicker removes it from your TVs and deletes its pairing. You can add it again later.")
+        }
+    }
+
+    @ViewBuilder
+    private func menu(for device: TVDevice) -> some View {
+        if !device.isDemo {
+            Button {
+                renameText = device.customName ?? ""
+                renaming = device
+            } label: {
+                Label("Rename", systemImage: "pencil")
+            }
+            Button {
+                app.toggleFavorite(device)
+            } label: {
+                Label(device.isFavorite ? "Remove from favorites" : "Favorite", systemImage: device.isFavorite ? "star.slash" : "star")
+            }
+            Divider()
+            Button(role: .destructive) {
+                forgetting = device
+            } label: {
+                Label(app.isSaved(device) ? "Forget TV" : "Forget pairing", systemImage: "trash")
+            }
         }
     }
 
@@ -107,6 +164,8 @@ struct DeviceListScreen: View {
                         ) {
                             app.open(device, push: pushesOnSelect)
                         }
+                        .contextMenu { menu(for: device) }
+                        .accessibilityActions { menu(for: device) }
 
                         if index < app.devices.count - 1 {
                             Rectangle()
@@ -120,8 +179,15 @@ struct DeviceListScreen: View {
             }
             .frame(maxWidth: .infinity)
 
+            if !app.otherDevices.isEmpty {
+                Text("Touch and hold a TV to rename, favorite or forget it.")
+                    .font(Typography.caption2)
+                    .foregroundStyle(Palette.dim)
+                    .padding(.horizontal, Spacing.xs)
+            }
+
             if app.otherDevices.isEmpty && !app.isScanning {
-                Text("Nothing else on this Wi-Fi yet. Turn the TV on, or add it by IP.")
+                Text("Nothing else on this Wi-Fi yet. Turn the TV on, or add it by IP. For Apple TV, use the Apple TV Remote in Control Center.")
                     .font(Typography.caption2)
                     .foregroundStyle(Palette.dim)
                     .padding(.horizontal, Spacing.xs)
@@ -202,6 +268,12 @@ struct DeviceRow: View {
 
                         if device.isDemo {
                             Chip(text: "Demo", tint: Palette.gold)
+                        }
+                        if device.isFavorite {
+                            Image(systemName: "star.fill")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(Palette.gold)
+                                .accessibilityLabel("Favorite")
                         }
                     }
 
