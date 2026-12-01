@@ -11,7 +11,7 @@ private func json(_ text: String) -> [String: Any] {
 }
 
 private func testKeychain() -> DriverKeychain {
-    DriverKeychain(service: "dev.yoinklabs.clicker.pairing.tests.\(UUID().uuidString)")
+    DriverKeychain(service: "com.yoinklabs.clicker.pairing.tests.\(UUID().uuidString)")
 }
 
 private func localTV(_ brand: TVBrand) -> TVDevice {
@@ -147,7 +147,7 @@ struct DriverSupportTests {
     @Test func keychainAccountsAreStablePerBrandAndHost() {
         #expect(DriverKeychain.account(brand: .lg, host: "LivingRoom.local") == "lg|livingroom.local")
         #expect(DriverKeychain.account(brand: .lg, host: "a") != DriverKeychain.account(brand: .samsung, host: "a"))
-        #expect(DriverKeychain.pairingService == "dev.yoinklabs.clicker.pairing")
+        #expect(DriverKeychain.pairingService == "com.yoinklabs.clicker.pairing")
     }
 
     @Test func trustIsScopedToOneHost() {

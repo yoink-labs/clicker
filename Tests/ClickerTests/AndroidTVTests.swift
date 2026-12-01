@@ -104,9 +104,9 @@ struct ProtobufTests {
 
 struct PoloMessageTests {
     @Test func encodesPairingRequest() {
-        let data = PoloMessages.pairingRequest(serviceName: "dev.yoinklabs.clicker", clientName: "Clicker")
+        let data = PoloMessages.pairingRequest(serviceName: "com.yoinklabs.clicker", clientName: "Clicker")
         let expected = hex("0802 10C801 5220")
-            + hex("0A15") + Data("dev.yoinklabs.clicker".utf8)
+            + hex("0A15") + Data("com.yoinklabs.clicker".utf8)
             + hex("1207") + Data("Clicker".utf8)
         #expect(data == expected)
         #expect(hexString(ProtoFrame.frame(data).prefix(1)) == "27")  // 39 bytes
@@ -368,7 +368,7 @@ struct CertificateTests {
     }
 
     @Test func storesAKeychainIdentity() throws {
-        let tag = "dev.yoinklabs.clicker.tests.androidtv.\(UUID().uuidString)"
+        let tag = "com.yoinklabs.clicker.tests.androidtv.\(UUID().uuidString)"
         defer { AndroidTVIdentity.delete(tag: tag) }
 
         let first = try AndroidTVIdentity.loadOrCreate(tag: tag)
@@ -506,7 +506,7 @@ private func waitUntil(_ condition: () -> Bool) async {
 @MainActor
 @Suite(.serialized)
 struct AndroidTVControllerTests {
-    let tag = "dev.yoinklabs.clicker.tests.androidtv.controller"
+    let tag = "com.yoinklabs.clicker.tests.androidtv.controller"
     let device = TVDevice(
         id: UUID(),
         name: "Living Room",
@@ -519,7 +519,7 @@ struct AndroidTVControllerTests {
     )
 
     private func makeStore() -> AndroidTVPairingStore {
-        let suite = "dev.yoinklabs.clicker.tests.androidtv.\(UUID().uuidString)"
+        let suite = "com.yoinklabs.clicker.tests.androidtv.\(UUID().uuidString)"
         return AndroidTVPairingStore(defaults: UserDefaults(suiteName: suite)!)
     }
 
@@ -607,7 +607,7 @@ struct AndroidTVControllerTests {
         #expect(controller.state == .awaitingCode)
         #expect(pairing.openedPort == 6467)
         #expect(pairing.sent == [
-            PoloMessages.pairingRequest(serviceName: "dev.yoinklabs.clicker", clientName: "Clicker"),
+            PoloMessages.pairingRequest(serviceName: "com.yoinklabs.clicker", clientName: "Clicker"),
             PoloMessages.options(),
             PoloMessages.configuration()
         ])

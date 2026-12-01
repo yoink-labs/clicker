@@ -24,7 +24,7 @@ final class AndroidTVPairingStore {
     private let defaults: UserDefaults
     private let key: String
 
-    init(defaults: UserDefaults = .standard, key: String = "dev.yoinklabs.clicker.androidtv.paired") {
+    init(defaults: UserDefaults = .standard, key: String = "com.yoinklabs.clicker.androidtv.paired") {
         self.defaults = defaults
         self.key = key
     }
@@ -55,7 +55,7 @@ final class AndroidTVPairingStore {
 final class AndroidTVController: TVController {
     static let pairingPort = 6467
     static let defaultRemotePort = 6466
-    static let serviceName = "dev.yoinklabs.clicker"
+    static let serviceName = "com.yoinklabs.clicker"
     static let clientName = "Clicker"
 
     let device: TVDevice

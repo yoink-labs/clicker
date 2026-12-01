@@ -110,7 +110,7 @@ final class ADBKey: @unchecked Sendable {
     let privateKey: SecKey
     let publicKey: ADBPublicKey
 
-    private static let tag = "dev.yoinklabs.clicker.adb.key"
+    private static let tag = "com.yoinklabs.clicker.adb.key"
 
     static func loadOrCreate() throws -> ADBKey {
         if let existing = load() {

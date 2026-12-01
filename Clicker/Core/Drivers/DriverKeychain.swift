@@ -4,7 +4,7 @@ import Security
 /// A tiny generic-password store for pairing secrets (Samsung tokens, LG
 /// client keys). One item per account string, all under one service.
 struct DriverKeychain: Sendable {
-    static let pairingService = "dev.yoinklabs.clicker.pairing"
+    static let pairingService = "com.yoinklabs.clicker.pairing"
     static let shared = DriverKeychain(service: pairingService)
 
     let service: String

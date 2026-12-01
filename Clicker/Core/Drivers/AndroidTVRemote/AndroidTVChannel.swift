@@ -47,7 +47,7 @@ protocol AndroidTVChannel: AnyObject, Sendable {
 ///
 /// Untested against real hardware.
 final class TLSAndroidTVChannel: AndroidTVChannel, @unchecked Sendable {
-    private let queue = DispatchQueue(label: "dev.yoinklabs.clicker.androidtv.channel")
+    private let queue = DispatchQueue(label: "com.yoinklabs.clicker.androidtv.channel")
     private let lock = NSLock()
     private var connection: NWConnection?
     private var buffer = ProtoFrameBuffer()

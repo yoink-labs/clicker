@@ -5,7 +5,7 @@ import WidgetKit
 // iOS 18 Control Center, Lock Screen and Action button controls.
 
 struct PlayPauseControl: ControlWidget {
-    static let kind = "dev.yoinklabs.clicker.control.play-pause"
+    static let kind = "com.yoinklabs.clicker.control.play-pause"
 
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: Self.kind) {
@@ -19,7 +19,7 @@ struct PlayPauseControl: ControlWidget {
 }
 
 struct MuteControl: ControlWidget {
-    static let kind = "dev.yoinklabs.clicker.control.mute"
+    static let kind = "com.yoinklabs.clicker.control.mute"
 
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: Self.kind) {
@@ -33,7 +33,7 @@ struct MuteControl: ControlWidget {
 }
 
 struct OpenRemoteControl: ControlWidget {
-    static let kind = "dev.yoinklabs.clicker.control.open-remote"
+    static let kind = "com.yoinklabs.clicker.control.open-remote"
 
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: Self.kind) {

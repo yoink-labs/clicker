@@ -24,7 +24,7 @@ struct StaticRemoteProvider: TimelineProvider {
 // MARK: - Home Screen
 
 struct QuickRemoteWidget: Widget {
-    let kind = "dev.yoinklabs.clicker.quick-remote"
+    let kind = "com.yoinklabs.clicker.quick-remote"
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: StaticRemoteProvider()) { _ in
@@ -91,7 +91,7 @@ struct QuickRemoteView: View {
 // MARK: - Lock Screen
 
 struct LockScreenRemoteWidget: Widget {
-    let kind = "dev.yoinklabs.clicker.lock-remote"
+    let kind = "com.yoinklabs.clicker.lock-remote"
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: StaticRemoteProvider()) { _ in

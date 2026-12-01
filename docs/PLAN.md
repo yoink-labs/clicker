@@ -12,7 +12,7 @@ PRs, never on `main`.
 
 ### 0. App shell (this branch)
 
-- [x] XcodeGen project, app target `dev.yoinklabs.clicker`, iOS 18 minimum
+- [x] XcodeGen project, app target `com.yoinklabs.clicker`, iOS 18 minimum
 - [x] Unit test and UI test targets
 - [x] Info.plist: Local Network usage, Bonjour service types, local ATS
 - [x] Folder architecture (`App/`, `Core/`, `DesignSystem/`, `Features/`)
@@ -110,13 +110,13 @@ has been run against a real TV yet.
       in Xcode, so signing has to happen on a Mac signed in to team
       `64PUT29XZ8`: Product › Archive, then Distribute › TestFlight Internal.
 - [ ] **Widget extension signing.** The first signed archive registers
-      `dev.yoinklabs.clicker.widgets` on team `64PUT29XZ8` through automatic
+      `com.yoinklabs.clicker.widgets` on team `64PUT29XZ8` through automatic
       signing. No App Group or extra capability is used.
 - [ ] **A physical Fire TV check.** arul's Insignia Fire TV has ADB debugging
       on, so the hardware is ready. The protocol is verified against
       `Tools/MockADB`; the remaining check is a real TV on the same Wi-Fi and
       the one-time "Allow USB debugging" prompt.
-- [ ] **App Store Connect app record** for `dev.yoinklabs.clicker`, and the
+- [ ] **App Store Connect app record** for `com.yoinklabs.clicker`, and the
       bundle id registered to team `64PUT29XZ8`.
 - [ ] **Privacy policy / support URL** approved for submission. The app collects
       nothing; the page still needs a human sign-off.

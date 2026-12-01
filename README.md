@@ -7,7 +7,7 @@ Clicker is a Yoink Labs iOS app: a universal TV remote for iPhone. Yoinks "TV Re
 Owner agent: Clicker. Read [`AGENTS.md`](AGENTS.md) and the Yoink Labs guide in
 [`.agents/skills/yoink-labs/SKILL.md`](.agents/skills/yoink-labs/SKILL.md) first.
 
-- Platform: SwiftUI, iOS 18+, XcodeGen (`project.yml`), bundle id `dev.yoinklabs.clicker`
+- Platform: SwiftUI, iOS 18+, XcodeGen (`project.yml`), bundle id `com.yoinklabs.clicker`
 - **Everything is free.** Every brand, every remote feature, no ads, no locks.
   The `PurchasesService` protocol and `Config/Clicker.storekit` are the only
   monetization seam, and no product is wired.
@@ -71,8 +71,8 @@ Mock TVs for end-to-end runs: start `Tools/MockADB/mock_adb.py` or
 
 On a Mac signed in to team `64PUT29XZ8`: `xcodegen generate`, open the
 project, Product › Archive, then Distribute App › TestFlight Internal Only.
-Automatic signing creates profiles for `dev.yoinklabs.clicker` and
-`dev.yoinklabs.clicker.widgets`. Bump `CURRENT_PROJECT_VERSION` in
+Automatic signing creates profiles for `com.yoinklabs.clicker` and
+`com.yoinklabs.clicker.widgets`. Bump `CURRENT_PROJECT_VERSION` in
 `project.yml` for every upload.
 
 The project file is generated from `project.yml`; do not hand-edit

@@ -21,7 +21,7 @@ Or launch the app with `--mock-adb` to seed `127.0.0.1:5555` and open the
 remote immediately:
 
 ```sh
-xcrun simctl launch booted dev.yoinklabs.clicker --mock-adb
+xcrun simctl launch booted com.yoinklabs.clicker --mock-adb
 ```
 
 `--no-auth` skips the prompt for a quick connection test. The mock does not

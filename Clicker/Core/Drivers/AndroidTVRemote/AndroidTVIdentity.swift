@@ -17,7 +17,7 @@ enum AndroidTVIdentityError: LocalizedError, Equatable, Sendable {
 /// this certificate once the pairing code is entered, so it must survive
 /// launches. Separate from the ADB key.
 final class AndroidTVIdentity: @unchecked Sendable {
-    static let defaultTag = "dev.yoinklabs.clicker.androidtv.identity"
+    static let defaultTag = "com.yoinklabs.clicker.androidtv.identity"
     static let commonName = "Clicker"
 
     let privateKey: SecKey

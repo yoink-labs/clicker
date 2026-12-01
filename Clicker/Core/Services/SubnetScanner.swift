@@ -25,7 +25,7 @@ protocol NetworkProber: Sendable {
 /// ephemeral `URLSession`. Unicast only, so no multicast entitlement is needed.
 struct LiveNetworkProber: NetworkProber {
     private static let queue = DispatchQueue(
-        label: "dev.yoinklabs.clicker.subnet-scan",
+        label: "com.yoinklabs.clicker.subnet-scan",
         qos: .userInitiated,
         attributes: .concurrent
     )

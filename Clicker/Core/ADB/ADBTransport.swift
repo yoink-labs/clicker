@@ -11,7 +11,7 @@ protocol ADBTransport: Sendable {
 /// A TCP socket to the TV. The ADB client serializes calls, so one receive
 /// and one send are in flight at a time.
 final class TCPADBTransport: ADBTransport, @unchecked Sendable {
-    private let queue = DispatchQueue(label: "dev.yoinklabs.clicker.adb.transport")
+    private let queue = DispatchQueue(label: "com.yoinklabs.clicker.adb.transport")
     private var connection: NWConnection?
 
     func open(host: String, port: Int) async throws {

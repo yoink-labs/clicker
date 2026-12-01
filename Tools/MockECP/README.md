@@ -45,7 +45,7 @@ if arguments.contains("--mock-ecp") {
 Then:
 
 ```sh
-xcrun simctl launch booted dev.yoinklabs.clicker --mock-ecp
+xcrun simctl launch booted com.yoinklabs.clicker --mock-ecp
 ```
 
 ## Limits
