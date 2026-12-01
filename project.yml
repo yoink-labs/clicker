@@ -1,0 +1,135 @@
+name: Clicker
+options:
+  bundleIdPrefix: com.yoinklabs
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  defaultConfig: Debug
+  developmentLanguage: en
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    DEVELOPMENT_TEAM: 64PUT29XZ8
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    ENABLE_MODULE_VERIFIER: NO
+    APPLICATION_EXTENSION_API_ONLY: NO
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+      DEBUG_INFORMATION_FORMAT: dwarf
+    Release:
+      DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+      SWIFT_COMPILATION_MODE: wholemodule
+      VALIDATE_PRODUCT: YES
+
+fileGroups:
+  - Config
+  - docs
+
+targets:
+  Clicker:
+    type: application
+    platform: iOS
+    sources:
+      - path: Clicker
+        excludes:
+          - "Resources/Info.plist"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yoinklabs.clicker
+        PRODUCT_NAME: Clicker
+        INFOPLIST_FILE: Clicker/Resources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_ENTITLEMENTS: ""
+        ENABLE_PREVIEWS: YES
+    dependencies:
+      - target: ClickerWidgets
+        embed: true
+
+  # Home Screen and Lock Screen widgets, Control Center controls and the Live
+  # Activity. Clicker/Shared (intents, Live Activity attributes, the intent
+  # bridge) and TVCommand.swift are compiled into both this extension and the
+  # app, which picks them up through its `Clicker` source folder. No App Group:
+  # button intents are LiveActivityIntents, so they run in the app's process.
+  ClickerWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ClickerWidgets
+        excludes:
+          - "Info.plist"
+      - path: Clicker/Shared
+      - path: Clicker/Core/Models/TVCommand.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yoinklabs.clicker.widgets
+        PRODUCT_NAME: ClickerWidgets
+        INFOPLIST_FILE: ClickerWidgets/Info.plist
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        CODE_SIGN_ENTITLEMENTS: ""
+        ENABLE_PREVIEWS: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+
+  ClickerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/ClickerTests
+    dependencies:
+      - target: Clicker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yoinklabs.clicker.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Clicker.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Clicker"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+  ClickerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Tests/ClickerUITests
+    dependencies:
+      - target: Clicker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yoinklabs.clicker.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Clicker
+
+schemes:
+  Clicker:
+    build:
+      targets:
+        Clicker: all
+        ClickerTests: [test]
+        ClickerUITests: [test]
+    run:
+      config: Debug
+      storeKitConfiguration: Config/Clicker.storekit
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - name: ClickerTests
+        - name: ClickerUITests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
