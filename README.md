@@ -98,3 +98,9 @@ docs/             PLAN.md, DESIGN.md
 The visual world, tokens and iPhone Duo behavior are documented in
 [`docs/DESIGN.md`](docs/DESIGN.md). Third-party attribution lives in
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+## License
+
+Open source under the [MIT License](LICENSE). The streaming app
+icons belong to their owners and are not covered by it; see
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
